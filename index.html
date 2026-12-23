@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DSA Quick Revision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;650;750&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #ffffff; --wash: #eef3fb; --line: #d3dcea; --ink: #14203a; --soft: #52607a;
+    --blue: #1c4fd1; --on-blue: #ffffff; --marker: #ffe14d;
+    --easy: #17704a; --medium: #8a5300; --hard: #b3263a;
+    --L: 45%; --on-c: #ffffff; --h: 222;
+    --shadow: 0 1px 2px rgba(20,32,58,.07), 0 6px 16px rgba(20,32,58,.07);
+    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --paper: #10182a; --wash: #0b1220; --line: #2e3c59; --ink: #e8edf7; --soft: #a5b2cb;
+    --blue: #8fb2ff; --on-blue: #10182a; --marker: #f5d53c;
+    --easy: #6fd3a3; --medium: #f0bd6a; --hard: #ff95a2;
+    --L: 66%; --on-c: #10182a;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+         background: var(--wash); color: var(--ink); font: 400 14.5px/1.5 var(--sans); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .hue { --c: hsl(var(--h) 62% var(--L)); }
+
+  /* ---------- top bar ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 20px;
+         background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; }
+  .brand { cursor: pointer; }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -.01em; }
+  .brand h1 mark { background: var(--marker); color: #14203a; padding: 0 .2em; border-radius: 3px; }
+  .brand p { margin: 1px 0 0; color: var(--soft); font-size: 12.5px; }
+  .search { position: relative; flex: 1 1 220px; max-width: 340px; }
+  .search input { width: 100%; padding: 9px 34px 9px 14px; border: 1.5px solid var(--line);
+         border-radius: 999px; background: var(--wash); transition: border-color .15s, box-shadow .15s; }
+  .search input:focus { outline: 0; border-color: var(--blue);
+         box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 18%, transparent); }
+  .search kbd { position: absolute; right: 12px; top: 50%; translate: 0 -50%; font: 500 11px var(--mono);
+         color: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; pointer-events: none; }
+  .search input:focus + kbd, .search input:not(:placeholder-shown) + kbd { display: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper);
+         cursor: pointer; font-weight: 500; white-space: nowrap; text-decoration: none; color: inherit;
+         transition: transform .12s, border-color .15s, background .15s; }
+  .btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .btn:active { transform: scale(.96); }
+  .btn.primary, .btn.on { background: var(--blue); border-color: var(--blue); color: var(--on-blue); font-weight: 650; }
+  .btn.icon { width: 38px; padding: 8px 0; text-align: center; }
+  .meters { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+  .meter { min-width: 130px; font-size: 12px; color: var(--soft); }
+  .meter b { color: var(--ink); font: 700 12px var(--mono); float: right; }
+  .meter i { display: block; clear: both; height: 6px; margin-top: 5px; border-radius: 6px; background: var(--line); overflow: hidden; }
+  .meter i::after { content: ""; display: block; height: 100%; width: var(--w, 0%); border-radius: 6px;
+         background: var(--easy); transition: width .5s cubic-bezier(.2,.8,.3,1); }
+  .best { font: 700 12px var(--mono); padding: 5px 10px; border-radius: 999px; background: var(--wash); white-space: nowrap; }
+
+  /* ---------- layout ---------- */
+  .shell { flex: 1; min-height: 0; display: flex; }
+  #side { flex: none; width: 250px; overflow: auto; padding: 14px 10px 30px; background: var(--paper); border-right: 1px solid var(--line); }
+  #side a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; color: inherit;
+            text-decoration: none; font-weight: 500; }
+  #side a:hover { background: var(--wash); }
+  #side a.on { background: color-mix(in srgb, var(--c, var(--blue)) 14%, var(--paper)); font-weight: 650; }
+  #side .no { flex: none; width: 26px; height: 22px; display: grid; place-items: center; border-radius: 7px;
+              font: 700 11px var(--mono); background: var(--c, var(--ink)); color: var(--on-c); }
+  #side a.plain .no { background: var(--wash); color: var(--soft); }
+  #side .tk { margin-left: auto; color: var(--easy); font-weight: 700; visibility: hidden; }
+  #side a.done .tk { visibility: visible; }
+  #side hr { border: 0; border-top: 1px solid var(--line); margin: 8px 6px; }
+  #stage { flex: 1; min-width: 0; overflow: auto; overflow-anchor: none; padding: 22px 28px 80px;
+           background: radial-gradient(circle, var(--line) 1.1px, transparent 1.3px) 0 0 / 22px 22px local, var(--wash); }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .tip { margin: 0 0 16px; color: var(--soft); font-size: 13.5px; }
+  .tip b { color: var(--ink); font-weight: 650; }
+  h2.view { margin: 0 0 4px; font-size: 24px; font-weight: 750; letter-spacing: -.01em; }
+
+  /* ---------- home grid ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
+  .tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 132px; padding: 14px 14px 16px;
+          border-radius: 16px; background: var(--c); color: var(--on-c); text-decoration: none; overflow: hidden;
+          box-shadow: var(--shadow); transition: transform .14s, box-shadow .14s; animation: pop .32s cubic-bezier(.2,.8,.3,1) both;
+          animation-delay: calc(var(--i) * 18ms); }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent), var(--shadow); }
+  .tile:active { transform: scale(.98); }
+  .tile .no { font: 700 11px var(--mono); opacity: .75; }
+  .tile .t { font-size: 17px; font-weight: 750; line-height: 1.2; padding-right: 26px; }
+  .tile .gist { font-size: 12.5px; line-height: 1.35; opacity: .9; flex: 1; }
+  .tile .meta { font: 500 11px var(--mono); opacity: .85; }
+  .tile.done { background: color-mix(in srgb, var(--c) 72%, var(--paper)); }
+  .tick { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; padding: 0; border-radius: 50%;
+          border: 2px solid color-mix(in srgb, var(--on-c) 55%, transparent); background: transparent; color: transparent;
+          cursor: pointer; font: 700 13px/1 var(--sans); transition: transform .15s, background .15s; z-index: 1; }
+  .tick:hover { transform: scale(1.15); color: var(--on-c); }
+  .done > .tick { background: var(--on-c); border-color: var(--on-c); color: var(--c); }
+
+  /* ---------- topic page ---------- */
+  .back { display: none; }
+  .hero { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; padding: 20px 22px;
+          border-radius: 20px; background: var(--c); color: var(--on-c); box-shadow: var(--shadow); }
+  .hero .txt { flex: 1 1 320px; min-width: 0; }
+  .hero .no { font: 700 12px var(--mono); opacity: .8; letter-spacing: .06em; text-transform: uppercase; }
+  .hero h2 { margin: 2px 0 6px; font-size: 30px; font-weight: 750; line-height: 1.1; letter-spacing: -.015em; }
+  .hero p { margin: 0; font-size: 15px; opacity: .95; max-width: 56ch; }
+  .hero .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero .btn { background: color-mix(in srgb, var(--on-c) 14%, transparent); border-color: transparent; color: var(--on-c); font-weight: 650; }
+  .hero .btn:hover { background: color-mix(in srgb, var(--on-c) 24%, transparent); }
+  .hero .btn.is { background: var(--on-c); color: var(--c); }
+  .chips { position: sticky; top: -22px; z-index: 3; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+           margin: 12px -6px 0; padding: 8px 6px; background: color-mix(in srgb, var(--wash) 88%, transparent); backdrop-filter: blur(6px); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: none; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper);
+           cursor: pointer; font-size: 13px; font-weight: 500; transition: background .15s, border-color .15s; }
+  .chips button:hover { border-color: var(--c); }
+  .chips button.on { background: var(--c); border-color: var(--c); color: var(--on-c); font-weight: 650; }
+  .sec { margin-top: 12px; padding: 18px 20px 20px; border-radius: 16px; background: var(--paper); border: 1.5px solid var(--line);
+         scroll-margin-top: 44px; transition: box-shadow .3s; }
+  .sec.flash { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent); }
+  .sec > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 17px; font-weight: 750; }
+  .sec > h3 span { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px;
+         font: 700 11px var(--mono); background: color-mix(in srgb, var(--c) 16%, var(--paper)); color: var(--c); }
+  .sec h4 { margin: 18px 0 8px; font-size: 15px; font-weight: 750; }
+  .sec p { margin: 0 0 10px; }
+  .sec > :last-child, .pat > :last-child { margin-bottom: 0; }
+  .sec ul, .sec ol { margin: 0 0 10px; padding-left: 22px; }
+  .sec li { margin: 3px 0; }
+  .sec li::marker { color: var(--c); font-weight: 700; }
+  .sec code, .hit code { font: 500 .9em var(--mono); padding: 1px 5px; border-radius: 6px; background: var(--wash); border: 1px solid var(--line); }
+  .note { padding: 10px 14px; border-radius: 12px; border-left: 4px solid var(--marker); background: color-mix(in srgb, var(--marker) 16%, var(--paper)); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .facts span { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px;
+         background: var(--wash); border: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+
+  .nav2 { display: flex; gap: 10px; margin-top: 16px; }
+  .nav2 a { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 14px; background: var(--paper);
+         border: 1.5px solid var(--line); text-decoration: none; color: inherit; font-weight: 650; transition: border-color .15s, transform .12s; }
+  .nav2 a:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .nav2 a small { font: 500 11px var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+  .nav2 a.next { text-align: right; }
+  .credit { margin: 26px 0 0; text-align: center; color: var(--soft); font-size: 12.5px; }
+
+  /* complexity pills */
+  .cx { display: inline-block; font: 700 12px var(--mono); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+        color: var(--k); background: color-mix(in srgb, var(--k) 13%, var(--paper)); transition: filter .25s; }
+  .cx.wrapok { white-space: normal; border-radius: 12px; }
+  .c1 { --k: var(--easy); } .clog { --k: var(--blue); } .cn { --k: var(--soft); } .cnlog { --k: var(--medium); } .cbad { --k: var(--hard); }
+  body.recall .hid { cursor: pointer; }
+  body.recall .hid:not(.shown) { filter: blur(7px); user-select: none; -webkit-user-select: none; }
+  body.recall .hid.shown { animation: reveal .3s; }
+  @keyframes reveal { from { transform: scale(.94); } 60% { transform: scale(1.03); } }
+
+  /* tables */
+  .tbl { overflow-x: auto; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft);
+       padding: 9px 12px; background: var(--wash); white-space: nowrap; }
+  td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td:first-child { font-weight: 650; }
+  td code { white-space: pre-wrap; word-break: break-word; }
+  tbody tr:hover { background: color-mix(in srgb, var(--c, var(--blue)) 5%, transparent); }
+
+  /* code */
+  .code { margin: 0 0 10px; border-radius: 12px; overflow: hidden; background: #0d1322; color: #e6ebf5; }
+  .code figcaption { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 14px; background: #161e33;
+        font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: #9fb0d0; }
+  .code figcaption button { margin-left: auto; padding: 3px 10px; border: 1px solid #334164; border-radius: 999px; background: none;
+        color: #cdd8ee; cursor: pointer; font: 500 11px var(--mono); }
+  .code figcaption button:hover { border-color: #8fb2ff; }
+  .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 500 13px/1.6 var(--mono); tab-size: 4; }
+  .code i { font-style: normal; }
+  .code .k { color: #82aaff; } .code .t { color: #ff8fa3; } .code .n { color: #f7a072; } .code .s { color: #a8dba8; } .code .c { color: #7d8aa5; }
+
+  /* pattern cards + terms */
+  .pat { margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--c) 45%, var(--line));
+         background: color-mix(in srgb, var(--c) 5%, var(--paper)); }
+  .pat h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 8px; font-size: 15.5px; }
+  .pat h4 small { font: 500 11.5px var(--mono); padding: 2px 9px; border-radius: 999px; color: var(--c);
+         background: color-mix(in srgb, var(--c) 14%, var(--paper)); }
+  .use { display: flex; gap: 8px; align-items: baseline; }
+  .use b { flex: none; font: 700 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+  dl.terms { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 0; margin: 0 0 10px;
+         border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  dl.terms dt, dl.terms dd { margin: 0; padding: 9px 12px; border-top: 1px solid var(--line); }
+  dl.terms dt { font-weight: 650; background: color-mix(in srgb, var(--c) 7%, var(--paper)); }
+  dl.terms dt:first-of-type, dl.terms dt:first-of-type + dd { border-top: 0; }
+
+  /* big-o + search */
+  .filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+  .filter button { padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); cursor: pointer;
+         font: 700 12px var(--mono); }
+  .filter button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .sec h3 a { color: inherit; text-decoration: none; }
+  .sec h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .bo td:last-child { text-align: right; white-space: nowrap; }
+  .bo .cx + .cx { margin-left: 6px; }
+  .bo small { font: 500 10.5px var(--mono); color: var(--soft); margin: 0 4px 0 8px; text-transform: uppercase; }
+  .hit { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 12px 16px; border-radius: 14px; cursor: pointer;
+         background: var(--paper); border: 1.5px solid var(--line); transition: border-color .15s, transform .12s; }
+  .hit:hover { border-color: var(--c); transform: translateX(3px); }
+  .hit small { display: block; margin-bottom: 3px; font: 700 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--c); }
+  mark { background: var(--marker); color: #14203a; border-radius: 3px; padding: 0 1px; }
+
+  /* ---------- quiz + flashcards ---------- */
+  dialog { border: 0; padding: 0; border-radius: 22px; background: var(--paper); color: var(--ink);
+           width: min(540px, calc(100vw - 28px)); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  dialog::backdrop { background: rgba(10,16,30,.55); backdrop-filter: blur(4px); }
+  dialog[open] { animation: rise .3s cubic-bezier(.2,.8,.3,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+  .g-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px 0; }
+  .g-head select { flex: 1; min-width: 0; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--wash); }
+  .g-stat { font: 700 13px var(--mono); padding: 5px 10px; border-radius: 999px; background: var(--wash); white-space: nowrap; }
+  .g-close { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--wash); cursor: pointer; font-size: 16px; }
+  .g-track { height: 5px; margin: 14px 20px 0; border-radius: 5px; background: var(--line); overflow: hidden; }
+  .g-track i { display: block; height: 100%; width: var(--w, 0%); background: var(--blue); transition: width .35s; }
+  .g-body { padding: 22px 20px 20px; }
+  .g-kicker { margin: 0; font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .g-cue { margin: 8px 0 18px; font-size: 21px; font-weight: 750; line-height: 1.25; text-wrap: balance; min-height: 2.5em; }
+  .g-cue.long { font-size: 17px; font-weight: 650; text-wrap: pretty; }
+  .g-opts { display: grid; gap: 9px; }
+  .g-opts button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; cursor: pointer;
+           border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); font-weight: 500; font-size: 15px;
+           transition: transform .12s, border-color .15s, background .15s; animation: pop .3s both; animation-delay: calc(var(--i) * 45ms); }
+  .g-opts button kbd { font: 700 11px var(--mono); color: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+  .g-opts button:not(:disabled):hover { border-color: var(--blue); transform: translateX(4px); }
+  .g-opts button:disabled { cursor: default; }
+  .g-opts .right { border-color: var(--easy); background: color-mix(in srgb, var(--easy) 14%, var(--paper)); font-weight: 650; }
+  .g-opts .wrong { border-color: var(--hard); background: color-mix(in srgb, var(--hard) 12%, var(--paper)); animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+  .g-foot { display: flex; align-items: center; gap: 12px; min-height: 42px; margin-top: 16px; }
+  .g-foot p { margin: 0; flex: 1; color: var(--soft); }
+  .g-foot p b { color: var(--ink); }
+  .g-end { text-align: center; padding: 10px 0 4px; }
+  .g-end .big { font: 750 54px/1 var(--sans); margin: 6px 0; }
+  .g-end p { color: var(--soft); margin: 6px 0 18px; }
+  .fc { display: block; width: 100%; height: 260px; padding: 0; border: 0; background: none; cursor: pointer;
+        touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .fc-in { width: 100%; height: 100%; }
+  .fc.turn .fc-in { animation: turn .34s cubic-bezier(.2,.8,.3,1); }
+  @keyframes turn { from { transform: scaleX(0); } }
+  .fc-face { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; padding: 20px; text-align: center; border-radius: 18px; border: 1.5px solid var(--line); background: var(--wash); }
+  .fc-face.rear { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--paper)); }
+  .fc:not(.flip) .fc-face.rear, .fc.flip .fc-face:not(.rear) { display: none; }
+  .fc-face b { font-size: 21px; font-weight: 750; line-height: 1.25; text-wrap: balance; }
+  .fc-face.rear b { font-size: 24px; color: var(--blue); }
+  .fc-face b.long { font-size: 16px; font-weight: 650; line-height: 1.4; text-wrap: pretty; }
+  .fc-face small { font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .fc-acts { display: flex; gap: 10px; margin-top: 14px; }
+  .fc-acts .btn { flex: 1; min-height: 44px; }
+  .fc-acts .again { color: var(--hard); } .fc-acts .got { color: var(--easy); }
+  .fc-tip { margin: 12px 0 0; text-align: center; color: var(--soft); font-size: 12.5px; }
+  .tabs { display: none; }
+  .bit { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 99; }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 900px) { #side { display: none; } }
+  @media (max-width: 720px) {
+    .top { padding: 10px 12px; gap: 8px 10px; }
+    .brand h1 { font-size: 15px; }
+    .brand p, .search kbd, .best { display: none; }
+    .search { flex: 1 1 80px; max-width: none; }
+    .search input { font-size: 16px; padding: 8px 12px; }
+    #play, #flash, #recall, #bigo { display: none; }
+    .btn { min-height: 40px; }
+    .meters { margin-left: 0; width: 100%; }
+    .meter { flex: 1; min-width: 0; }
+    #stage { padding: 14px 12px 28px; }
+    h2.view { font-size: 20px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile { min-height: 96px; padding: 12px 12px 14px; }
+    .tile .gist { display: none; }
+    .tile .t { font-size: 15px; flex: 1; }
+    .back { display: inline-flex; align-items: center; min-height: 40px; margin: 0 0 10px; padding: 0 14px 0 10px;
+        border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); font-weight: 500; text-decoration: none; color: inherit; }
+    .hero { padding: 16px; border-radius: 16px; }
+    .hero h2 { font-size: 24px; }
+    .hero .btn { min-height: 40px; }
+    .chips { top: -14px; }
+    .sec { padding: 14px 14px 16px; border-radius: 14px; }
+    .code pre { font-size: 12px; padding: 12px; }
+    dl.terms { grid-template-columns: 1fr; }
+    dl.terms dd { border-top: 0; padding-top: 0; }
+    dl.terms dt { background: none; padding-bottom: 2px; }
+    dl.terms dt:first-of-type + dd { border-top: 0; }
+    /* wide tables turn into stacked rows */
+    table.stack thead { display: none; }
+    table.stack tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+    table.stack tr:first-child { border-top: 0; }
+    table.stack td { padding: 0; border: 0; }
+    table.stack td:first-child { flex: 1 1 50%; order: 1; }
+    table.stack td.cxc { flex: none; order: 2; }
+    table.stack td.cxc[data-l]::before { content: attr(data-l) " "; font: 500 10.5px var(--mono); color: var(--soft); text-transform: uppercase; }
+    table.stack td.wide { flex: 1 1 100%; order: 3; color: var(--soft); }
+    .bo td:last-child { white-space: normal; }
+    .nav2 a { padding: 10px 12px; font-size: 13.5px; }
+    .tabs { display: flex; flex: none; background: var(--paper); border-top: 1px solid var(--line);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+    .tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 50px; padding: 6px 2px;
+        border: 0; border-radius: 12px; background: none; color: var(--soft); font-size: 11px; font-weight: 500; cursor: pointer; }
+    .tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tabs button.on { color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, transparent); font-weight: 650; }
+    .tabs button:active { transform: scale(.95); }
+    .g-head { padding: 14px 14px 0; gap: 8px; }
+    .g-track { margin: 12px 14px 0; }
+    .g-body { padding: 18px 14px 16px; }
+    .g-cue { font-size: 19px; text-wrap: pretty; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand">
+    <h1>DSA Quick <mark>Revision</mark></h1>
+    <p>20 topics: definitions, syntax, patterns, Big-O.</p>
+  </div>
+  <label class="search">
+    <input id="q" type="search" placeholder="Search anything…" aria-label="Search every topic">
+    <kbd>/</kbd>
+  </label>
+  <div class="actions">
+    <button class="btn primary" id="play">▶ Quiz me</button>
+    <button class="btn" id="flash" title="One fact per card: tap to flip, swipe to sort">Flashcards</button>
+    <button class="btn" id="recall" title="Blur complexities, definitions and code; tap one to reveal it">Hide answers</button>
+    <button class="btn" id="bigo" title="Every operation and its complexity in one table">Big-O table</button>
+    <button class="btn icon" id="theme" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+  </div>
+  <div class="meters">
+    <span class="best" id="best" title="Best quiz streak"></span>
+    <div class="meter" id="m-rev">Revised <b></b><i></i></div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav id="side" aria-label="Topics"></nav>
+  <main id="stage"></main>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button id="t-home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Topics</button>
+  <button id="t-bigo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 16c5 0 9-3 11-10"/></svg>Big-O</button>
+  <button id="t-cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="12" height="16" rx="2"/><path d="M4 7v10"/></svg>Cards</button>
+  <button id="t-quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l5.5-3.5z"/></svg>Quiz</button>
+  <button id="t-hide" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Hide</span></button>
+</nav>
+
+<dialog id="game" aria-label="Quiz">
+  <div class="g-head">
+    <select id="g-topic" aria-label="Quiz topic"></select>
+    <span class="g-stat" id="g-score" title="Score this round">0</span>
+    <span class="g-stat" id="g-streak" title="Current streak">🔥 0</span>
+    <button class="g-close" id="g-close" aria-label="Close quiz">✕</button>
+  </div>
+  <div class="g-track"><i id="g-bar"></i></div>
+  <div class="g-body" id="g-body"></div>
+</dialog>
+
+<dialog id="cards" aria-label="Flashcards">
+  <div class="g-head">
+    <select id="c-topic" aria-label="Flashcard topic"></select>
+    <span class="g-stat" id="c-count" title="Cards you knew">0/0</span>
+    <button class="g-close" id="c-close" aria-label="Close flashcards">✕</button>
+  </div>
+  <div class="g-track"><i id="c-bar"></i></div>
+  <div class="g-body" id="c-body"></div>
+</dialog>
+
+<script>
+/* Content: each topic = { id, t: title, gist, s: [sections] }.  Section = { h: heading, b: [blocks] }.
+   Block = one of  {p}  {ul}  {ol}  {note}  {sub}  {facts: [[label, value]]}  {code, cap}
+                   {terms: [[term, definition]]}  {pat: {t, for, p, use, code}}
+                   {tb: {hd: [...], rows: [[...]], cx: [complexity columns], mono: [code columns]}}
+   In prose, **bold** and `code` are the only markup. */
+const OPS = ["Operation", "Syntax (Java)", "Time"], BW = ["Operation", "Best", "Worst"];
+const T = [
+{ id: "array", t: "Array", gist: "Elements in contiguous memory, indexed from 0, read in O(1).", s: [
+  { h: "Definition", b: [
+    { p: "An array is a collection of elements stored in **contiguous memory locations**, indexed starting from 0." },
+    { cap: "Declaration & initialization", code:
+`int[] arr = new int[5];        // Declaration of an array of size 5
+int[] arr2 = {1, 2, 3, 4, 5};  // Initialization with values` } ] },
+  { h: "Key operations", b: [
+    { tb: { hd: OPS, cx: [2], mono: [1], rows: [
+      ["Accessing an element", "arr[i]", "O(1)"],
+      ["Updating an element", "arr[i] = newValue;", "O(1)"],
+      ["Finding length", "arr.length", "O(1)"],
+      ["Traversing an array", "for (int i = 0; i < arr.length; i++)", "O(n)"],
+      ["Linear search", "for (int i = 0; i < arr.length; i++) if (arr[i] == target) return i;", "O(n)"],
+      ["Binary search (sorted)", "Arrays.binarySearch(arr, target);", "O(log n)"],
+      ["Sorting an array", "Arrays.sort(arr);", "O(n log n)"],
+      ["Reversing an array", "Collections.reverse(Arrays.asList(arr));", "O(n)"],
+      ["Copying an array", "int[] newArr = Arrays.copyOf(arr, arr.length);", "O(n)"] ] } },
+    { note: "Heads-up: `Collections.reverse(Arrays.asList(arr))` only reverses object arrays such as `Integer[]`. For an `int[]`, swap elements from both ends with two pointers." } ] },
+  { h: "Patterns to remember", b: [
+    { pat: { t: "Sliding Window", for: "Subarrays & contiguous elements", p: "Used for problems that involve subarrays of a fixed or variable size.", use: "Maximum sum subarray of size k.", code:
+`int sum = 0;
+for (int i = 0; i < k; i++) sum += arr[i];  // First window
+for (int i = k; i < arr.length; i++) {
+    sum += arr[i] - arr[i - k];  // Slide window
+}` } },
+    { pat: { t: "Two Pointer", for: "Sorted arrays & pair problems", p: "Used to avoid extra loops for finding pairs or subarrays.", use: "Finding a pair with a given sum.", qc: "Find a pair with a given sum in a sorted array, without a nested loop.", code:
+`int left = 0, right = arr.length - 1;
+while (left < right) {
+    int sum = arr[left] + arr[right];
+    if (sum == target) return new int[]{left, right};
+    else if (sum < target) left++;
+    else right--;
+}` } },
+    { pat: { t: "Kadane’s Algorithm", for: "Maximum sum subarray", use: "Maximum sum contiguous subarray.", code:
+`int maxSum = Integer.MIN_VALUE, currSum = 0;
+for (int num : arr) {
+    currSum = Math.max(num, currSum + num);
+    maxSum = Math.max(maxSum, currSum);
+}` } },
+    { pat: { t: "Prefix Sum", for: "Range sum queries in O(1)", use: "Fast computation of subarray sums.", code:
+`int[] prefixSum = new int[arr.length + 1];
+for (int i = 1; i <= arr.length; i++) prefixSum[i] = prefixSum[i - 1] + arr[i - 1];` } },
+    { pat: { t: "Hashing for Frequency Count", use: "Counting occurrences of numbers.", nq: true, code:
+`Map<Integer, Integer> freq = new HashMap<>();
+for (int num : arr) freq.put(num, freq.getOrDefault(num, 0) + 1);` } } ] },
+  { h: "Complexity recap", b: [
+    { tb: { hd: BW, cx: [1, 2], rows: [
+      ["Access", "O(1)", "O(1)"], ["Search (linear search)", "O(1)", "O(n)"], ["Search (binary search, sorted)", "O(1)", "O(log n)"],
+      ["Insertion (end)", "O(1)", "O(1)"], ["Insertion (middle/start)", "O(n)", "O(n)"], ["Deletion (end)", "O(1)", "O(1)"],
+      ["Deletion (middle/start)", "O(n)", "O(n)"], ["Sorting", "O(n log n)", "O(n log n)"] ] } } ] } ] },
+
+{ id: "string", t: "String", gist: "A sequence of characters; immutable in Java.", s: [
+  { h: "Definition", b: [
+    { p: "A String is a sequence of characters stored as an array, but it is **immutable** in languages like Java." },
+    { cap: "Declaration & initialization", code:
+`String s = "hello";               // String literal
+String s2 = new String("hello");  // Using new keyword` } ] },
+  { h: "Key operations", b: [
+    { tb: { hd: OPS, cx: [2], mono: [1], rows: [
+      ["Get length", "s.length()", "O(1)"], ["Access character", "s.charAt(i)", "O(1)"],
+      ["Concatenation", "s1 + s2  /  s.concat(s2)", "O(n)"], ["Substring", "s.substring(i, j)", "O(j - i)"],
+      ["Convert to char array", "s.toCharArray()", "O(n)"], ["Check equality", "s1.equals(s2)", "O(n)"],
+      ["Compare strings", "s1.compareTo(s2)", "O(n)"], ["Reverse a string", "new StringBuilder(s).reverse().toString()", "O(n)"],
+      ["Change case", "s.toUpperCase()  /  s.toLowerCase()", "O(n)"], ["Find index of a character", "s.indexOf('a')", "O(n)"],
+      ["Trim whitespaces", "s.trim()", "O(n)"], ["Replace characters", "s.replace('a', 'b')", "O(n)"], ["Split a string", "s.split(\" \")", "O(n)"] ] } } ] },
+  { h: "Patterns to remember", b: [
+    { pat: { t: "Two Pointer", for: "Palindromes & reversing", p: "Used to compare characters from both ends efficiently.", use: "Check if a string is a palindrome.", code:
+`int left = 0, right = s.length() - 1;
+while (left < right) {
+    if (s.charAt(left) != s.charAt(right)) return false;
+    left++; right--;
+}
+return true;` } },
+    { pat: { t: "Sliding Window", for: "Substrings & anagrams", p: "Used when we need to check substring properties dynamically.", use: "Finding anagrams or longest unique substring.", code:
+`int[] freq = new int[26];
+for (int i = 0; i < k; i++) freq[s.charAt(i) - 'a']++;  // First window
+for (int i = k; i < s.length(); i++) {
+    freq[s.charAt(i) - 'a']++;
+    freq[s.charAt(i - k) - 'a']--;
+}` } },
+    { pat: { t: "Hashing for Frequency Count", p: "Used to count occurrences of characters.", use: "Finding the first unique character.", code:
+`Map<Character, Integer> freq = new HashMap<>();
+for (char ch : s.toCharArray()) freq.put(ch, freq.getOrDefault(ch, 0) + 1);` } },
+    { pat: { t: "KMP Algorithm", for: "Pattern matching", p: "Efficient for searching substrings in O(n).", use: "Checking if a pattern exists in a string.", cap: "Building the LPS array", code:
+`int[] lps = new int[pattern.length()];
+int i = 1, len = 0;
+while (i < pattern.length()) {
+    if (pattern.charAt(i) == pattern.charAt(len)) {
+        lps[i++] = ++len;
+    } else if (len > 0) {
+        len = lps[len - 1];
+    } else {
+        lps[i++] = 0;
+    }
+}` } } ] },
+  { h: "Complexity recap", b: [
+    { tb: { hd: BW, cx: [1, 2], rows: [
+      ["Access", "O(1)", "O(1)"], ["Search", "O(1)", "O(n)"], ["Concatenation", "O(1)", "O(n)"],
+      ["Substring extraction", "O(1)", "O(n)"], ["Reversal", "O(n)", "O(n)"], ["Sorting", "O(n log n)", "O(n log n)"] ] } } ] } ] },
+
+{ id: "hashing", t: "Hashing", gist: "Map keys to values with a hash function for O(1) average lookups.", s: [
+  { h: "What is hashing?", b: [
+    { p: "Hashing is a technique used to map keys to values efficiently using a **hash function**. It helps in quick search, insert, and delete operations." },
+    { sub: "Common hashing data structures" },
+    { terms: [
+      ["Hash Table", "Stores key-value pairs using an array + linked list (chaining)."],
+      ["Hash Map", "Stores key-value pairs (e.g., `HashMap` in Java)."],
+      ["Hash Set", "Stores unique elements."],
+      ["Bloom Filter", "Probabilistic hash structure used for membership checking."] ] } ] },
+  { h: "Key operations", b: [
+    { tb: { hd: OPS, cx: [2], mono: [1], rows: [
+      ["Insert key-value pair", "map.put(key, value);", "O(1) (avg)"], ["Access value by key", "map.get(key);", "O(1) (avg)"],
+      ["Check if key exists", "map.containsKey(key);", "O(1)"], ["Remove key", "map.remove(key);", "O(1)"],
+      ["Get all keys", "map.keySet();", "O(n)"], ["Get all values", "map.values();", "O(n)"],
+      ["Iterate through HashMap", "for (Map.Entry<K, V> entry : map.entrySet())", "O(n)"],
+      ["Insert into HashSet", "set.add(value);", "O(1)"], ["Check presence in HashSet", "set.contains(value);", "O(1)"],
+      ["Delete from HashSet", "set.remove(value);", "O(1)"] ] } } ] },
+  { h: "Patterns to remember", b: [
+    { pat: { t: "Hashing for Frequency Count", p: "Used to count occurrences of elements.", use: "Finding duplicates, majority element, anagrams.", code:
+`Map<Integer, Integer> freq = new HashMap<>();
+for (int num : arr) freq.put(num, freq.getOrDefault(num, 0) + 1);` } },
+    { pat: { t: "Hashing for Finding Pairs", for: "Two Sum problem", p: "Used to find pairs in O(n) instead of O(n²).", use: "Finding a pair that sums to a target.", qc: "Find a pair that sums to a target in an unsorted array in O(n).", code:
+`Map<Integer, Integer> map = new HashMap<>();
+for (int num : arr) {
+    if (map.containsKey(target - num)) return new int[]{map.get(target - num), num};
+    map.put(num, num);
+}` } },
+    { pat: { t: "Hashing for Anagram Detection", p: "Used to check if two strings have the same character frequencies.", use: "Checking if two strings are anagrams.", code:
+`Map<Character, Integer> freq = new HashMap<>();
+for (char ch : s1.toCharArray()) freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+for (char ch : s2.toCharArray()) {
+    if (!freq.containsKey(ch) || freq.get(ch) == 0) return false;
+    freq.put(ch, freq.get(ch) - 1);
+}
+return true;` } } ] },
+  { h: "Complexity recap", b: [
+    { tb: { hd: BW, cx: [1, 2], rows: [
+      ["Insert", "O(1)", "O(n) (worst-case collision)"], ["Search", "O(1)", "O(n)"], ["Delete", "O(1)", "O(n)"], ["Sorting keys", "O(n log n)", "O(n log n)"] ] } } ] } ] },
+
+{ id: "sliding-window", t: "Sliding Window", gist: "Process contiguous subarrays or substrings in O(N) instead of O(N²).", s: [
+  { h: "Definition", b: [
+    { p: "The Sliding Window technique is used for efficiently processing **contiguous subarrays or substrings** of a given size, or dynamically adjusting the window size, to solve problems involving arrays or strings." },
+    { ul: ["Helps reduce time complexity from **O(N²) → O(N)**.", "Used in subarray sum, longest substring, and maximum/minimum in a subarray problems."] } ] },
+  { h: "Types of sliding window", b: [
+    { terms: [
+      ["Fixed-size window", "Window size remains constant (e.g., “Find max sum of K elements”)."],
+      ["Variable-size window", "Window expands/contracts based on conditions (e.g., “Find the longest substring with at most K distinct characters”)."] ] } ] },
+  { h: "Fixed-size window", b: [
+    { p: "**Problem:** Find the maximum sum of K consecutive elements in an array." },
+    { ol: ["Use two pointers: `left` (start) and `right` (end).", "Maintain a window sum of size K.", "Slide the window by adding the right element and removing the left element."] },
+    { code:
+`int maxSum(int[] arr, int k) {
+    int n = arr.length, maxSum = 0, windowSum = 0;
+
+    // Compute sum of first window
+    for (int i = 0; i < k; i++) {
+        windowSum += arr[i];
+    }
+
+    maxSum = windowSum;
+
+    // Slide the window
+    for (int i = k; i < n; i++) {
+        windowSum += arr[i] - arr[i - k];  // Add new element, remove old element
+        maxSum = Math.max(maxSum, windowSum);
+    }
+
+    return maxSum;
+}` } ] },
+  { h: "Variable-size window", b: [
+    { p: "**Problem:** Find the length of the longest subarray with sum ≤ S." },
+    { ol: ["Expand the window by adding elements to the right.", "Shrink the window from the left if the sum exceeds S.", "Keep track of the maximum window size."] },
+    { code:
+`int longestSubarray(int[] arr, int s) {
+    int left = 0, sum = 0, maxLength = 0;
+
+    for (int right = 0; right < arr.length; right++) {
+        sum += arr[right];
+
+        while (sum > s) {  // Shrink window if sum exceeds S
+            sum -= arr[left];
+            left++;
+        }
+
+        maxLength = Math.max(maxLength, right - left + 1);
+    }
+
+    return maxLength;
+}` } ] },
+  { h: "Complexity", b: [
+    { tb: { hd: ["Approach", "Time"], cx: [1], rows: [["Brute force over every subarray", "O(N²)"], ["Fixed-size window (max sum of K elements)", "O(N)"], ["Variable-size window (longest subarray with sum ≤ S)", "O(N)"]] } } ] } ] },
+
+{ id: "two-pointer", t: "Two Pointer", gist: "Two indices instead of nested loops: O(N²) down to O(N).", s: [
+  { h: "Definition", b: [
+    { p: "The Two Pointer technique is an optimization method used to process **pairs of elements** in an array or string by using two pointers instead of nested loops." },
+    { ul: ["Helps reduce time complexity from **O(N²) → O(N)**.", "Used for searching, sorting, merging, partitioning, and subarray problems."] } ] },
+  { h: "Types of two pointer approach", b: [
+    { terms: [
+      ["Opposite direction pointers", "Used when dealing with sorted arrays. Common for finding pairs (sum problems, palindromes, two-sum in a sorted array)."],
+      ["Same direction pointers", "Used for traversing and modifying elements efficiently. Common in merging, removing duplicates, and longest subarray problems."] ] } ] },
+  { h: "Opposite direction example", b: [
+    { p: "**Problem:** Check if a given string is a palindrome." },
+    { ol: ["Use two pointers: left pointer `l` at the beginning, right pointer `r` at the end.", "Compare characters at both pointers.", "Move pointers inward until they meet."] },
+    { code:
+`boolean isPalindrome(String s) {
+    int l = 0, r = s.length() - 1;
+
+    while (l < r) {
+        if (s.charAt(l) != s.charAt(r)) return false;
+        l++;
+        r--;
+    }
+
+    return true;
+}` },
+    { facts: [["Time", "O(N)"], ["Space", "O(1)"]] } ] },
+  { h: "Same direction example", b: [
+    { p: "**Problem:** Remove duplicates from a sorted array in-place and return the new length." },
+    { ol: ["Use two pointers: `i` (slow pointer) tracks the last unique element, `j` (fast pointer) scans for new unique elements.", "When `arr[j] ≠ arr[i]`, move the unique element forward."] },
+    { code:
+`int removeDuplicates(int[] arr) {
+    if (arr.length == 0) return 0;
+
+    int i = 0;  // Slow pointer
+
+    for (int j = 1; j < arr.length; j++) {
+        if (arr[j] != arr[i]) {
+            i++;
+            arr[i] = arr[j];  // Move unique element forward
+        }
+    }
+
+    return i + 1;  // Length of unique elements
+}` },
+    { facts: [["Time", "O(N)"], ["Space", "O(1)"]] } ] },
+  { h: "Complexity", b: [
+    { tb: { hd: ["Approach", "Time", "Space"], cx: [1, 2], ask: 1, rows: [["Nested loops over every pair", "O(N²)", "O(1)"], ["Palindrome check with opposite pointers", "O(N)", "O(1)"], ["Remove duplicates with same-direction pointers", "O(N)", "O(1)"]] } } ] },
+  { h: "Key points to remember", b: [
+    { ul: ["Two pointers optimize O(N²) problems to O(N).", "Use **opposite pointers** for sum/palindrome problems.", "Use **same-direction pointers** for merging and modifying.", "Works best with sorted arrays and contiguous subarrays."] } ] } ] },
+
+{ id: "stack", t: "Stack", gist: "LIFO: push and pop happen at the same end, the top.", s: [
+  { h: "What is a stack?", b: [
+    { p: "A stack is a **LIFO (Last-In, First-Out)** data structure where elements are inserted (pushed) and removed (popped) from the same end (the top)." },
+    { sub: "Key applications" },
+    { ul: ["Function call management (recursion)", "Undo/redo operations", "Expression evaluation (postfix, infix, prefix)", "Backtracking (e.g., maze solving, DFS)", "Parentheses matching"] } ] },
+  { h: "Operations & syntax", b: [
+    { tb: { hd: ["Operation", "Syntax (Java Stack)", "Time"], cx: [2], mono: [1], rows: [
+      ["Push (insert at top)", "stack.push(value);", "O(1)"], ["Pop (remove top)", "stack.pop();", "O(1)"],
+      ["Peek (top element)", "stack.peek();", "O(1)"], ["Check if empty", "stack.isEmpty();", "O(1)"], ["Size of stack", "stack.size();", "O(1)"] ] } },
+    { cap: "Using the Stack class", code:
+`Stack<Integer> stack = new Stack<>();
+stack.push(10);
+stack.push(20);
+System.out.println(stack.pop());   // 20
+System.out.println(stack.peek());  // 10` } ] },
+  { h: "Implementations", b: [
+    { terms: [
+      ["Using arrays (fixed size)", "Simple, but has a predefined size limitation."],
+      ["Using a linked list (dynamic size)", "No size limitation, but requires extra memory for pointers."] ] } ] },
+  { h: "Stack patterns", b: [
+    { terms: [
+      ["Monotonic Stack", "Used in problems where elements need to be processed in increasing or decreasing order."],
+      ["Min Stack", "Stack that supports retrieving the minimum element in O(1)."],
+      ["Two Stacks in One Array", "Efficient way to use limited space."],
+      ["Stack using Queues", "Stack implemented using two queues."],
+      ["Queue using Stacks", "Queue implemented using two stacks."] ] } ] },
+  { h: "Complexity recap", b: [
+    { tb: { hd: BW, cx: [1, 2], rows: [["Push", "O(1)", "O(1)"], ["Pop", "O(1)", "O(1)"], ["Peek", "O(1)", "O(1)"], ["Search", "O(n)", "O(n)"]] } } ] } ] },
+
+{ id: "queue", t: "Queue", gist: "FIFO: insert at the rear, remove from the front.", s: [
+  { h: "Definition", b: [
+    { p: "A queue is a **FIFO (First-In, First-Out)** data structure where elements are inserted at the rear and removed from the front. Queues are useful for managing tasks in scheduling, buffers, and scenarios where order of processing matters." },
+    { sub: "Key applications" },
+    { ul: ["Task scheduling (OS and CPU scheduling)", "BFS (Breadth-First Search)", "Print queue / job processing", "Order processing systems (e.g., bank queue)", "Circular buffers"] } ] },
+  { h: "Operations & syntax", b: [
+    { tb: { hd: ["Operation", "Syntax (Java Queue interface)", "Time"], cx: [2], mono: [1], rows: [
+      ["Enqueue (insert at rear)", "queue.offer(value);", "O(1)"], ["Dequeue (remove from front)", "queue.poll();", "O(1)"],
+      ["Peek (front element)", "queue.peek();", "O(1)"], ["Check if empty", "queue.isEmpty();", "O(1)"], ["Size of queue", "queue.size();", "O(1)"] ] } },
+    { cap: "Using LinkedList as a Queue", code:
+`import java.util.Queue;
+import java.util.LinkedList;
+
+public class QueueExample {
+    public static void main(String[] args) {
+        Queue<Integer> queue = new LinkedList<>();
+        queue.offer(10);  // Enqueue
+        queue.offer(20);
+        System.out.println(queue.poll());  // Dequeue -> 10
+        System.out.println(queue.peek());  // Peek -> 20
+    }
+}` } ] },
+  { h: "Types of queues", b: [
+    { terms: [
+      ["Simple Queue", "Basic queue where elements are inserted at the rear and removed from the front."],
+      ["Circular Queue", "The rear and front pointers wrap around when they reach the end, which uses the entire array space efficiently."],
+      ["Priority Queue", "Stores elements in order of priority rather than order of insertion. A higher priority element is always dequeued before a lower priority one."],
+      ["Deque (Double-Ended Queue)", "Allows adding and removing elements from both ends. Often used for sliding window problems, or when you need access to both ends."] ] },
+    { ul: ["**Min-Heap:** the element with the lowest value has the highest priority.", "**Max-Heap:** the element with the highest value has the highest priority."] } ] },
+  { h: "Complexity recap", b: [
+    { tb: { hd: ["Operation", "Time"], cx: [1], rows: [["Enqueue (insert at rear)", "O(1)"], ["Dequeue (remove from front)", "O(1)"], ["Peek (front element)", "O(1)"], ["Search", "O(n)"]] } } ] } ] },
+
+{ id: "linked-list", t: "Linked List", gist: "Nodes in non-contiguous memory joined by pointers: cheap inserts, slow access.", s: [
+  { h: "Definition", b: [
+    { p: "A linked list is a linear data structure where elements (called **nodes**) are stored in non-contiguous memory locations and connected using pointers. It allows efficient insertions and deletions but has slower access times compared to arrays." },
+    { p: "Each node contains:" },
+    { ol: ["**Data** – the value stored.", "**Next (pointer/reference)** – a reference to the next node in the sequence."] },
+    { sub: "Key applications" },
+    { ul: ["Dynamic memory allocation", "Implementing queues, stacks, graphs, and hash tables", "Memory-efficient data structures (when frequent insertions/deletions are required)"] } ] },
+  { h: "Types of linked lists", b: [
+    { terms: [
+      ["Singly Linked List", "Each node points to the next node."],
+      ["Doubly Linked List", "Each node has pointers to both the next and previous nodes."],
+      ["Circular Linked List", "The last node connects back to the first node."],
+      ["Circular Doubly Linked List", "A doubly linked list where the last node links to the first node."] ] } ] },
+  { h: "Node structure", b: [
+    { code:
+`class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode(int val) {
+        this.val = val;
+        this.next = null;
+    }
+}` } ] },
+  { h: "Basic operations", b: [
+    { cap: "Insert at head", code:
+`ListNode insertAtHead(ListNode head, int val) {
+    ListNode newNode = new ListNode(val);
+    newNode.next = head;
+    return newNode;
+}` },
+    { cap: "Insert at tail", code:
+`ListNode insertAtTail(ListNode head, int val) {
+    ListNode newNode = new ListNode(val);
+    if (head == null) return newNode;
+
+    ListNode temp = head;
+    while (temp.next != null) {
+        temp = temp.next;
+    }
+    temp.next = newNode;
+    return head;
+}` },
+    { cap: "Delete a node by value", code:
+`ListNode deleteNode(ListNode head, int val) {
+    if (head == null) return null;
+    if (head.val == val) return head.next;
+
+    ListNode temp = head;
+    while (temp.next != null && temp.next.val != val) {
+        temp = temp.next;
+    }
+    if (temp.next != null) {
+        temp.next = temp.next.next;
+    }
+    return head;
+}` },
+    { cap: "Search a node", code:
+`boolean search(ListNode head, int key) {
+    while (head != null) {
+        if (head.val == key) return true;
+        head = head.next;
+    }
+    return false;
+}` } ] },
+  { h: "Operations & complexity", b: [
+    { tb: { hd: ["Operation", "Syntax", "Time"], cx: [2], mono: [1], rows: [
+      ["Insertion (at front)", "addFirst(value);", "O(1)"],
+      ["Insertion (at end)", "addLast(value);", "O(n) singly · O(1) doubly"],
+      ["Insertion (at specific position)", "add(index, value);", "O(n)"],
+      ["Deletion (from front)", "removeFirst();", "O(1)"],
+      ["Deletion (from end)", "removeLast();", "O(n) singly · O(1) doubly"],
+      ["Deletion (from specific position)", "remove(index);", "O(n)"],
+      ["Search (by value)", "contains(value);", "O(n)"],
+      ["Traversal", "printList();", "O(n)"] ] } } ] } ] },
+
+{ id: "binary-search", t: "Binary Search", gist: "Halve a sorted search space each step: O(log n).", s: [
+  { h: "Definition", b: [
+    { p: "Binary Search is an efficient algorithm for searching an element in a **sorted array** by repeatedly dividing the search interval in half." } ] },
+  { h: "Operations", b: [
+    { tb: { hd: OPS, cx: [2], mono: [1], rows: [
+      ["Binary search", "binarySearch(arr, target)", "O(log n)"], ["Binary search (recursive)", "binarySearch(arr, left, right, target)", "O(log n)"] ] } },
+    { cap: "Recursive method", code:
+`public class BinarySearch {
+    public static int binarySearch(int[] arr, int left, int right, int target) {
+        if (left > right) return -1;
+
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] > target) return binarySearch(arr, left, mid - 1, target);
+        return binarySearch(arr, mid + 1, right, target);
+    }
+}` } ] },
+  { h: "Variants", b: [
+    { terms: [
+      ["Finding the first occurrence", "Modify the algorithm to continue searching on the left even after finding the target."],
+      ["Finding the last occurrence", "Modify the algorithm to continue searching on the right even after finding the target."],
+      ["Finding the closest element", "Adjust the search space to return the closest element if the target is not found."] ] } ] },
+  { h: "Time complexity", b: [
+    { tb: { hd: ["Case", "Time"], cx: [1], rows: [["Best case (target is at mid)", "O(1)"], ["Average & worst case", "O(log n)"]] } } ] } ] },
+
+{ id: "tree", t: "Tree", gist: "Hierarchical nodes and edges growing down from a root.", s: [
+  { h: "Definition", b: [
+    { p: "A tree is a **hierarchical** data structure consisting of nodes connected by edges. The top node is called the root, and each node contains a value and references (links) to its children." },
+    { sub: "Basic terminology" },
+    { terms: [
+      ["Node", "An element of the tree containing data."], ["Root", "The topmost node."],
+      ["Child", "A node directly connected to another node when moving away from the root."],
+      ["Parent", "A node directly connected to another node when moving towards the root."],
+      ["Leaf", "A node with no children."], ["Height", "The length of the longest path from the root to a leaf."],
+      ["Depth", "The length of the path from the root to a node."], ["Subtree", "A tree consisting of a node and its descendants."] ] } ] },
+  { h: "Node structure", b: [
+    { code:
+`class TreeNode {
+    int val;
+    TreeNode left, right;
+
+    TreeNode(int val) {
+        this.val = val;
+        this.left = this.right = null;
+    }
+}` } ] },
+  { h: "Types of trees", b: [
+    { terms: [
+      ["Binary Tree", "Each node has at most two children (left and right)."],
+      ["Binary Search Tree (BST)", "A binary tree where the left subtree contains only smaller values and the right subtree contains only larger values."],
+      ["AVL Tree", "A self-balancing BST where the difference between the heights of left and right subtrees is at most 1."],
+      ["Heap", "A binary tree that satisfies the heap property: in a max-heap parents are ≥ their children, in a min-heap parents are ≤ their children."] ] } ] },
+  { h: "Tree operations", b: [
+    { tb: { hd: ["Operation", "Syntax", "Time"], cx: [2], mono: [1], rows: [
+      ["Insertion", "insert(root, value);", "O(log n) (BST)"], ["Deletion", "delete(root, value);", "O(log n) (BST)"],
+      ["Search", "search(root, value);", "O(log n) (BST)"], ["Inorder traversal", "inOrderTraversal(root);", "O(n)"],
+      ["Preorder traversal", "preOrderTraversal(root);", "O(n)"], ["Postorder traversal", "postOrderTraversal(root);", "O(n)"],
+      ["Level order traversal", "levelOrderTraversal(root);", "O(n)"] ] } } ] },
+  { h: "Tree traversals", b: [
+    { pat: { t: "Inorder Traversal", for: "Left, Root, Right", use: "Used for BSTs to get nodes in ascending order.", code:
+`void inOrder(Node root) {
+    if (root != null) {
+        inOrder(root.left);
+        System.out.print(root.data + " ");
+        inOrder(root.right);
+    }
+}` } },
+    { pat: { t: "Preorder Traversal", for: "Root, Left, Right", use: "Used to copy a tree or create a prefix expression.", code:
+`void preOrder(Node root) {
+    if (root != null) {
+        System.out.print(root.data + " ");
+        preOrder(root.left);
+        preOrder(root.right);
+    }
+}` } },
+    { pat: { t: "Postorder Traversal", for: "Left, Right, Root", use: "Used for deletion or postfix expressions.", code:
+`void postOrder(Node root) {
+    if (root != null) {
+        postOrder(root.left);
+        postOrder(root.right);
+        System.out.print(root.data + " ");
+    }
+}` } },
+    { pat: { t: "Level Order Traversal", for: "Breadth-first", use: "Traverse the tree level by level from top to bottom.", code:
+`void levelOrder(Node root) {
+    if (root == null) return;
+    Queue<Node> queue = new LinkedList<>();
+    queue.add(root);
+    while (!queue.isEmpty()) {
+        Node temp = queue.poll();
+        System.out.print(temp.data + " ");
+        if (temp.left != null) queue.add(temp.left);
+        if (temp.right != null) queue.add(temp.right);
+    }
+}` } } ] },
+  { h: "Common tree patterns", b: [
+    { ul: ["**Balanced trees:** AVL trees, Red-Black trees (balancing on insertion and deletion).", "**Complete trees:** a binary tree in which every level, except possibly the last, is completely filled.", "**Height of a tree:** calculated from the root to the deepest leaf."] } ] } ] },
+
+{ id: "trie", t: "Trie", gist: "Prefix tree: one character per node, every operation O(m).", s: [
+  { h: "Definition", b: [
+    { p: "A Trie (or **Prefix Tree**) is a tree-like data structure that stores a dynamic set of strings, where each node represents a character of a string. It is primarily used for fast string search and prefix matching." },
+    { sub: "Key terminology" },
+    { terms: [
+      ["Root", "The starting point of the trie, usually empty."], ["Node", "Represents a character of the string."],
+      ["Edge", "A link between two nodes."], ["Leaf", "A node representing the end of a string."],
+      ["Word", "A complete string represented by the path from the root to a leaf node."] ] } ] },
+  { h: "Trie operations", b: [
+    { tb: { hd: ["Operation", "Syntax", "Time"], cx: [2], mono: [1], rows: [
+      ["Insert", "insert(root, word)", "O(m)"], ["Search", "search(root, word)", "O(m)"],
+      ["StartsWith", "startsWith(root, prefix)", "O(m)"], ["Delete", "delete(root, word)", "O(m)"] ] } },
+    { p: "Where **m** is the length of the string (word or prefix)." } ] },
+  { h: "Node structure", b: [
+    { code:
+`class TrieNode {
+    TrieNode[] children = new TrieNode[26];  // For lowercase English letters
+    boolean isEndOfWord = false;  // True if this node represents the end of a word
+}
+
+class Trie {
+    private TrieNode root;
+
+    public Trie() {
+        root = new TrieNode();
+    }
+}` } ] },
+  { h: "How each operation works", b: [
+    { terms: [
+      ["Insert", "Start from the root and traverse the trie. If a node does not exist for a character, create a new node. Mark the last node of the word as `isEndOfWord = true`."],
+      ["Search", "Follow the same steps as insert. If a node for a character does not exist, return false. After traversing all characters, check that the last node is marked `isEndOfWord = true`."],
+      ["StartsWith", "Traverse the trie like search, but do not require the last node to be `isEndOfWord`."],
+      ["Delete", "Follow the search path to the node of the last character, then mark `isEndOfWord = false`. If that node has no children, delete the node. More complicated than insert/search because empty nodes may need cleanup."] ], nq: true } ] },
+  { h: "Space complexity", b: [
+    { p: "The space complexity of a trie depends on the number of words and their lengths. For **n** words, each of length **m**, the worst case is **O(n * m)**, because each node stores 26 pointers (one for each lowercase letter)." },
+    { tb: { hd: ["Measure", "Space"], cx: [1], rows: [["Trie holding n words of length m (worst case)", "O(n * m)"]] } } ] } ] },
+
+{ id: "heap", t: "Heap / Priority Queue", gist: "Tree with the max or min always on top; insert and extract in O(log n).", s: [
+  { h: "Definition", b: [
+    { p: "A Heap is a special tree-based data structure that satisfies the **heap property**. A **Priority Queue** is an abstract data type that supports inserting elements and removing the element with the highest priority. It can be implemented using a heap." },
+    { terms: [
+      ["Max Heap", "The value of each node is greater than or equal to the values of its children."],
+      ["Min Heap", "The value of each node is less than or equal to the values of its children."],
+      ["Max Priority Queue", "Removes the largest element."],
+      ["Min Priority Queue", "Removes the smallest element."] ] } ] },
+  { h: "Heap operations", b: [
+    { tb: { hd: ["Operation", "Syntax", "Time"], cx: [2], mono: [1], rows: [
+      ["Insert", "insert(heap, element)", "O(log n)"], ["Extract-Max", "extractMax(heap)", "O(log n)"], ["Extract-Min", "extractMin(heap)", "O(log n)"],
+      ["Peek (max/min)", "peek(heap)", "O(1)"], ["Heapify", "heapify(arr)", "O(n)"], ["Delete", "delete(heap, index)", "O(log n)"] ] } },
+    { p: "Where **n** is the number of elements in the heap." } ] },
+  { h: "Heap structure", b: [
+    { code:
+`class MaxHeap {
+    int[] heap;
+    int size;
+
+    public MaxHeap(int capacity) {
+        heap = new int[capacity];
+        size = 0;
+    }
+}` } ] },
+  { h: "Priority queue in Java", b: [
+    { cap: "Max priority queue (max heap)", code:
+`PriorityQueue<Integer> maxQueue = new PriorityQueue<>(Collections.reverseOrder());
+maxQueue.add(10);
+maxQueue.add(20);
+maxQueue.add(5);
+
+int max = maxQueue.poll();  // Removes and returns the max element (20)` },
+    { cap: "Min priority queue (min heap)", code:
+`PriorityQueue<Integer> minQueue = new PriorityQueue<>();
+minQueue.add(10);
+minQueue.add(20);
+minQueue.add(5);
+
+int min = minQueue.poll();  // Removes and returns the min element (5)` } ] },
+  { h: "Use cases", b: [
+    { ul: ["**Dijkstra’s Algorithm** (shortest path).", "**Huffman Encoding** (compression algorithms).", "**Task scheduling** (priority-based task execution).", "**K-th largest/smallest element** in an array.", "**Real-time data streaming** (median finding)."] } ] } ] },
+
+{ id: "intervals", t: "Intervals", gist: "Ranges as [start, end]: sort by start, then merge or sweep.", s: [
+  { h: "Definition", b: [
+    { p: "An interval is a range of values, typically used to represent a continuous sequence of numbers. In algorithms, intervals are often represented as pairs of integers, such as `[start, end]`." },
+    { terms: [
+      ["Closed Interval", "`[start, end]` includes both endpoints."],
+      ["Open Interval", "`(start, end)` excludes both endpoints."],
+      ["Half-Open Interval", "`[start, end)` or `(start, end]` includes one endpoint but not the other."] ] } ] },
+  { h: "Interval operations", b: [
+    { tb: { hd: ["Operation", "Syntax", "Time"], cx: [2], mono: [1], rows: [
+      ["Merge intervals", "mergeIntervals(intervals)", "O(n log n)"], ["Insert interval", "insertInterval(intervals, newInterval)", "O(n)"],
+      ["Interval intersection", "intervalIntersection(intervals1, intervals2)", "O(n + m)"],
+      ["Interval removal/deletion", "removeInterval(intervals, toRemove)", "O(n)"], ["Overlapping intervals check", "hasOverlap(intervals)", "O(n)"] ] } },
+    { p: "Where **n** and **m** are the number of intervals in the respective lists." } ] },
+  { h: "Core algorithms", b: [
+    { pat: { t: "Merge Intervals", p: "Given a collection of intervals, merge all overlapping intervals.", ol: ["Sort the intervals by the start time.", "Traverse the sorted intervals, merging intervals that overlap.", "If two intervals don’t overlap, add the current interval to the result."] } },
+    { pat: { t: "Insert Interval", p: "Insert a new interval into a list of non-overlapping intervals and return the new list.", ol: ["Sort the intervals (if not already sorted).", "Find the position to insert the new interval.", "Merge any overlapping intervals."] } },
+    { pat: { t: "Interval Intersection", p: "Given two lists of intervals, return their intersection.", ol: ["Sort both lists by their start times.", "Use two pointers to traverse both lists.", "If there’s an overlap, add the intersection to the result."] } } ] },
+  { h: "Overlap check", b: [
+    { p: "Two intervals `[a1, a2]` and `[b1, b2]` overlap if:" },
+    { cap: "Condition", code: `a1 <= b2 and b1 <= a2` } ] },
+  { h: "Use cases", b: [
+    { ul: ["**Scheduling problems:** finding overlapping schedules or gaps between schedules.", "**Calendar applications:** merging events that overlap.", "**Range queries:** searching for data within a specified range.", "**Resource allocation:** ensuring resources are allocated within time slots without conflicts."] } ] } ] },
+
+{ id: "greedy", t: "Greedy Algorithms", gist: "Take the best local choice at every step and hope it is globally best.", s: [
+  { h: "Definition", b: [
+    { p: "A Greedy Algorithm solves optimization problems by making a sequence of choices, each of which **looks the best at the moment**. The idea is to choose the local optimum at each step with the hope of finding the global optimum." },
+    { p: "Greedy algorithms are often used when a problem can be broken down into stages where decisions at each stage are made based on local optimal choices." } ] },
+  { h: "Characteristics", b: [
+    { terms: [
+      ["Greedy Choice Property", "A global optimum can be arrived at by selecting a local optimum."],
+      ["Optimal Substructure", "An optimal solution to the problem contains optimal solutions to its subproblems."] ] },
+    { note: "Greedy algorithms do not always guarantee an optimal solution, but for certain problems (like Huffman Coding and Dijkstra’s Algorithm) they are proven to give the best result." } ] },
+  { h: "Greedy algorithm steps", b: [
+    { ol: ["**Initialize:** set the initial solution to the problem.", "**Iterate:** for each step, select the next local optimal choice.", "**Check:** evaluate the selected solution.", "**Repeat:** if the solution is not complete, repeat the process with the next choice.", "**Terminate:** when the solution is complete, return it."] } ] },
+  { h: "Applications", b: [
+    { tb: { hd: ["Algorithm", "What it does", "Time"], cx: [2], rows: [
+      ["Activity Selection", "Select the maximum number of non-overlapping activities.", "O(n log n)"],
+      ["Fractional Knapsack", "Maximize value with a given weight capacity using fractional items.", "O(n log n)"],
+      ["Huffman Coding", "Build an optimal prefix code for encoding.", "O(n log n)"],
+      ["Dijkstra’s Shortest Path", "Find the shortest path in a graph.", "O(V log V + E)"],
+      ["Prim’s Algorithm", "Find the minimum spanning tree of a graph.", "O(V log V + E)"] ] } },
+    { p: "Where **n** is the number of items, **V** the number of vertices, and **E** the number of edges." } ] },
+  { h: "Examples", b: [
+    { pat: { t: "Activity Selection Problem", p: "Given a set of activities with start and finish times, select the maximum number of non-overlapping activities.", ol: ["Sort the activities based on their finish times.", "Iterate through the activities, selecting those that start after the last selected one ends."], code:
+`public static void activitySelection(int[] start, int[] end) {
+    int n = start.length;
+    List<int[]> activities = new ArrayList<>();
+    for (int i = 0; i < n; i++) {
+        activities.add(new int[] {start[i], end[i]});
+    }
+
+    // Sort activities by end time
+    activities.sort(Comparator.comparingInt(a -> a[1]));
+
+    int lastEndTime = -1;
+    for (int[] activity : activities) {
+        if (activity[0] >= lastEndTime) {
+            System.out.println("Activity: (" + activity[0] + ", " + activity[1] + ")");
+            lastEndTime = activity[1];
+        }
+    }
+}` } },
+    { pat: { t: "Fractional Knapsack Problem", p: "Given items with a weight and value, and a knapsack with a given capacity, find the maximum value obtainable by filling the knapsack with fractions of items.", ol: ["Calculate the value-to-weight ratio for each item.", "Sort the items by the value-to-weight ratio in descending order.", "Add items (or their fractions) to the knapsack until it is full."] } },
+    { pat: { t: "Dijkstra’s Algorithm", for: "Greedy for shortest path", p: "Finds the shortest path between a source node and all other nodes in a graph with non-negative weights.", ol: ["Initialize the distance to the source node as 0 and all other nodes as infinity.", "Use a priority queue to always choose the next node with the smallest tentative distance.", "Update the distance of the neighbors based on the chosen node."] } } ] },
+  { h: "Use cases", b: [
+    { ul: ["**Resource allocation** (e.g., Knapsack problem).", "**Pathfinding algorithms** (e.g., Dijkstra’s and Prim’s algorithm).", "**Huffman Coding** for data compression.", "**Scheduling problems** (e.g., Activity Selection).", "**Currency denominations** (e.g., finding the least number of coins needed)."] } ] } ] },
+
+{ id: "recursion", t: "Recursion", gist: "A function that calls itself on a smaller input until a base case.", s: [
+  { h: "Definition", b: [
+    { p: "Recursion is a programming technique where a function **calls itself** to solve a smaller instance of the same problem. It breaks a problem into smaller subproblems until it reaches a base case, which does not require further recursion." } ] },
+  { h: "Base and recursive cases", b: [
+    { terms: [
+      ["Base Case", "The condition that stops the recursion. Without it, the function would call itself indefinitely."],
+      ["Recursive Case", "The part where the function calls itself with a modified argument to move closer to the base case."] ] },
+    { cap: "General structure", code:
+`returnType functionName(parameters) {
+    if (base condition) {
+        return base case result;
+    }
+    // Recursive step
+    return functionName(modified parameters);
+}` } ] },
+  { h: "Common recursion patterns", b: [
+    { pat: { t: "Factorial Calculation", for: "n! = n * (n-1)!", p: "A classic example of recursion. For n = 0, `0! = 1` is the base case.", code:
+`int factorial(int n) {
+    if (n == 0) {
+        return 1;  // Base case
+    }
+    return n * factorial(n - 1);  // Recursive case
+}` } },
+    { pat: { t: "Fibonacci Sequence", for: "F(n) = F(n-1) + F(n-2)", p: "Each term is the sum of the two preceding ones.", code:
+`int fibonacci(int n) {
+    if (n <= 1) {
+        return n;  // Base cases
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);  // Recursive case
+}` } } ] },
+  { h: "Key points to remember", b: [
+    { ul: ["**Base case:** every recursive function needs a well-defined base case to terminate.", "**Recursive case:** each recursive call must move closer to the base case.", "**Memory consumption:** recursive calls consume stack space, so avoid excessive recursion depth.", "**Debugging:** recursive solutions can be difficult to debug; visualize the recursion tree if necessary."] } ] },
+  { h: "Time complexity", b: [
+    { p: "The time complexity of a recursive function depends on the number of recursive calls and the work done in each call." },
+    { tb: { hd: ["Recursive function", "Time"], cx: [1], rows: [["Factorial", "O(n)"], ["Fibonacci (without memoization)", "O(2^n)"], ["Binary search (recursive)", "O(log n)"], ["Tree traversals", "O(n)"]] } } ] },
+  { h: "Space complexity", b: [
+    { p: "The space complexity depends on the depth of the recursion tree (the maximum number of function calls on the call stack)." },
+    { tb: { hd: ["Recursive function", "Space"], cx: [1], rows: [["Factorial call stack", "O(n)"], ["Fibonacci (naive) call stack", "O(n)"], ["Binary search call stack", "O(log n)"], ["Tree traversal call stack", "O(h), h = tree height"]] } } ] },
+  { h: "Recursion vs iteration", b: [
+    { terms: [
+      ["Recursion", "Can be simpler and more intuitive for problems like tree traversal, backtracking, or divide and conquer algorithms."],
+      ["Iteration", "Generally more efficient in terms of space, as it doesn’t add new stack frames."] ] } ] } ] },
+
+{ id: "backtracking", t: "Backtracking", gist: "Build a solution step by step; undo a choice the moment it cannot work.", s: [
+  { h: "Definition", b: [
+    { p: "Backtracking is an algorithmic technique for solving problems by **incrementally building solutions** and abandoning a solution as soon as it is determined that it cannot possibly lead to a valid solution." },
+    { p: "It is a form of depth-first search (DFS): when a problem cannot be solved any further, it backtracks to the previous step and tries another possibility." } ] },
+  { h: "Backtracking approach", b: [
+    { ol: ["**Choice:** make a choice at each step.", "**Constraint:** check if the current solution satisfies the problem’s constraints.", "**Goal:** if the solution meets the goal, record it.", "**Backtrack:** if no valid solution is found, go back to the previous choice and try another path.", "**Repeat** until all paths are explored."] } ] },
+  { h: "Applications", b: [
+    { tb: { hd: ["Problem", "What it does", "Time"], cx: [2], rows: [
+      ["Subset Generation", "Generate all subsets of a set.", "O(2^n)"],
+      ["Permutations", "Generate all possible permutations of a set.", "O(n!)"],
+      ["N-Queens Problem", "Place N queens on an N x N chessboard so that no two queens threaten each other.", "O(N!)"],
+      ["Sudoku Solver", "Solve a given Sudoku puzzle.", "O(9^81)"],
+      ["Hamiltonian Path", "Find a path in a graph that visits each node exactly once.", "O(N!)"] ] } },
+    { p: "Where **n** is the size of the input (number of elements in a set, number of nodes, or the size of the grid)." } ] },
+  { h: "Example problems", b: [
+    { pat: { t: "N-Queens Problem", p: "Place N queens on an NxN chessboard such that no two queens threaten each other.", ol: ["Try placing a queen on each row.", "For each column in the row, check if placing a queen leads to a solution.", "If placing a queen does not lead to a valid configuration, backtrack and try another column or row."] } },
+    { pat: { t: "Subset Generation", p: "Given a set of numbers, generate all possible subsets (the power set).", ol: ["Start from an empty subset.", "For each element, either include it in the subset or exclude it.", "Use recursion to generate all possible combinations."] } } ] },
+  { h: "Use cases", b: [
+    { ul: ["**Puzzle solving:** Sudoku, crosswords, and N-Queens.", "**Combinatorial problems:** generating subsets, permutations, combinations.", "**Constraint satisfaction problems:** problems that require satisfying certain constraints (e.g., Sudoku).", "**Graph traversal:** finding paths, Hamiltonian cycles."] } ] } ] },
+
+{ id: "graphs", t: "Graphs", gist: "Vertices joined by edges: traverse with DFS/BFS, then shortest paths and MSTs.", s: [
+  { h: "Definition", b: [
+    { p: "A Graph is a collection of **nodes (vertices)** connected by **edges (arcs)**. Graphs model relationships between pairs of objects, like social networks, web pages, and cities." },
+    { terms: [
+      ["Directed Graph (Digraph)", "Each edge has a direction, going from one vertex to another."],
+      ["Undirected Graph", "Edges have no direction, meaning the relationship between the vertices is mutual."] ] } ] },
+  { h: "Terminology", b: [
+    { terms: [
+      ["Vertex (V)", "A node in the graph."], ["Edge (E)", "A connection between two vertices."],
+      ["Adjacent Vertices", "Two vertices connected by an edge."], ["Degree", "The number of edges incident to a vertex."],
+      ["In-degree", "For directed graphs: the number of edges coming into a vertex."],
+      ["Out-degree", "For directed graphs: the number of edges going out of a vertex."],
+      ["Path", "A sequence of edges that connect a sequence of vertices."],
+      ["Cycle", "A path that starts and ends at the same vertex without repeating any other vertices."],
+      ["Connected Graph", "A graph in which there is a path between every pair of vertices."],
+      ["Disconnected Graph", "A graph where at least one pair of vertices is not connected by a path."] ] } ] },
+  { h: "Types of graphs", b: [
+    { terms: [
+      ["Weighted Graph", "Each edge has an associated weight or cost."], ["Unweighted Graph", "Edges do not have weights."],
+      ["Complete Graph", "There is an edge between every pair of vertices."],
+      ["Bipartite Graph", "The vertex set can be divided into two disjoint sets, such that no two vertices within the same set are adjacent."],
+      ["Tree", "A connected graph with no cycles."], ["Forest", "A collection of disjoint trees."] ] } ] },
+  { h: "Graph representation", b: [
+    { sub: "Adjacency matrix (for dense graphs)" },
+    { ul: ["A 2D array of size V x V, where each element indicates whether there is an edge between the corresponding pair of vertices.", "Checking if there’s an edge between two vertices takes constant time, O(1)."] },
+    { code:
+`int[][] adjMatrix = new int[V][V];
+adjMatrix[u][v] = 1;  // Edge from vertex u to vertex v
+adjMatrix[v][u] = 1;  // Edge from vertex v to vertex u (since it's undirected)` },
+    { sub: "Adjacency list (for sparse graphs)" },
+    { ul: ["A list of lists, where the list at index i contains all the vertices adjacent to vertex i.", "Neighbors of a vertex can be accessed in O(k) time, where k is the number of neighbors."] },
+    { code:
+`List<List<Integer>> adjList = new ArrayList<>();
+for (int i = 0; i < V; i++) {
+    adjList.add(new ArrayList<>());
+}
+adjList.get(u).add(v);  // Edge from u to v
+adjList.get(v).add(u);  // Edge from v to u (for undirected graph)` },
+    { sub: "Incidence matrix" },
+    { p: "Represents a graph by indicating the edges incident to the vertices. Useful for edge-centric algorithms like maximum flow." },
+    { tb: { hd: ["Representation", "Space"], cx: [1], rows: [["Adjacency matrix", "O(V²)"], ["Adjacency list", "O(V + E)"], ["Incidence matrix", "O(V * E)"]] } } ] },
+  { h: "Graph traversal", b: [
+    { pat: { t: "Depth-First Search (DFS)", p: "Explores as far as possible along each branch before backtracking.", facts: [["Time", "O(V + E)"], ["Space (recursion stack)", "O(V)"]], cap: "DFS using recursion", code:
+`private static void dfs(int v, List<List<Integer>> adjList, boolean[] visited) {
+    visited[v] = true;
+    System.out.print(v + " ");
+
+    for (int neighbor : adjList.get(v)) {
+        if (!visited[neighbor]) {
+            dfs(neighbor, adjList, visited);
+        }
+    }
+}` } },
+    { pat: { t: "Breadth-First Search (BFS)", p: "Explores the graph level by level, starting from a source node and visiting all of its neighbors before moving on to their neighbors.", facts: [["Time", "O(V + E)"], ["Space (queue)", "O(V)"]], cap: "BFS using a queue", code:
+`private static void bfs(int start, List<List<Integer>> adjList) {
+    int V = adjList.size();
+    boolean[] visited = new boolean[V];
+    Queue<Integer> queue = new LinkedList<>();
+
+    visited[start] = true;
+    queue.offer(start);
+
+    while (!queue.isEmpty()) {
+        int node = queue.poll();
+        System.out.print(node + " ");
+
+        for (int neighbor : adjList.get(node)) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                queue.offer(neighbor);
+            }
+        }
+    }
+}` } } ] },
+  { h: "Graph algorithms", b: [
+    { tb: { hd: ["Algorithm", "What it does", "Time", "Space"], cx: [2, 3], ask: 2, rows: [
+      ["DFS", "Go deep along each branch, then backtrack.", "O(V + E)", "O(V)"],
+      ["BFS", "Visit the graph level by level.", "O(V + E)", "O(V)"],
+      ["Dijkstra’s Algorithm", "Shortest path from a source to all vertices in a weighted graph with non-negative weights.", "O((V + E) log V)", "O(V)"],
+      ["Bellman-Ford Algorithm", "Shortest paths from a source even with negative weights; can detect negative weight cycles.", "O(V * E)", "O(V)"],
+      ["Floyd-Warshall Algorithm", "Shortest paths between all pairs of vertices in a weighted graph.", "O(V³)", "O(V²)"],
+      ["Kruskal’s Algorithm", "Minimum spanning tree for a connected, undirected graph.", "O(E log E)", "O(E)"],
+      ["Prim’s Algorithm", "Minimum spanning tree, grown by adding vertices one by one.", "O(V²) matrix · O(E + V log V) heap", "O(V)"] ] } },
+    { p: "Where **V** is the number of vertices and **E** is the number of edges. Dijkstra reaches O((V + E) log V) with a priority queue (min-heap); it does not work with negative weights." } ] },
+  { h: "Advanced graph algorithms", b: [
+    { pat: { t: "Maximum Flow – Ford-Fulkerson", p: "The Maximum Flow problem finds the maximum flow from a source node to a sink node in a flow network. Ford-Fulkerson is the most common approach; it uses augmenting paths to find the maximum flow.", facts: [["Time", "O(max flow × number of edges)"]] } },
+    { terms: [
+      ["Residual Graph", "A graph showing remaining capacities of edges after some flow has been pushed through."],
+      ["Augmenting Path", "A path from source to sink that can carry additional flow."] ] },
+    { pat: { t: "Johnson’s Algorithm", for: "All-pairs shortest path", p: "First runs Bellman-Ford to reweight the edges, making all edge weights non-negative, then runs Dijkstra for each vertex.", facts: [["Time (sparse graphs)", "O(V² log V + VE)"]] } },
+    { pat: { t: "Topological Sorting", p: "A linear ordering of vertices in a Directed Acyclic Graph (DAG) such that for every directed edge (u, v), vertex u comes before vertex v.", use: "Task scheduling, compilation ordering.", ol: ["Can be done using DFS.", "Or with Kahn’s Algorithm (BFS-based)."], facts: [["Time", "O(V + E)"]] } },
+    { sub: "Articulation points and bridges" },
+    { terms: [
+      ["Articulation Point", "A vertex whose removal increases the number of connected components in a graph."],
+      ["Bridge", "An edge whose removal increases the number of connected components in a graph."] ] },
+    { p: "Important in network design for identifying critical points. Use DFS, tracking the **discovery** and **low** values of vertices, to detect them." } ] },
+  { h: "Important graph theorems", b: [
+    { terms: [
+      ["Eulerian Circuit", "A cycle that visits every edge of the graph exactly once."],
+      ["Euler’s Theorem", "A connected graph has an Eulerian Circuit if and only if every vertex has an even degree."],
+      ["Fleury’s Algorithm", "An algorithm to find an Eulerian path or circuit in a graph, based on conditions for edge traversal."] ] } ] },
+  { h: "Applications", b: [
+    { ol: ["**Network flow:** modelling the flow of resources in transportation, communication, and data networks.", "**Matching problems:** bipartite graph matching for job assignments, marriage problems, etc.", "**Social networks:** analyzing relationships, influence, and connectivity.", "**Recommendation systems:** collaborative filtering and graph-based recommendation engines.", "**Route planning:** shortest path algorithms in navigation systems (Google Maps).", "**Network reliability:** articulation points and bridges to find critical points in communication networks.", "**Cycle detection:** used in scheduling and deadlock detection."] } ] },
+  { h: "Advanced complexity summary", b: [
+    { tb: { hd: ["Algorithm", "Time"], cx: [1], rows: [
+      ["Ford-Fulkerson (Edmonds-Karp)", "O(VE²)"], ["Hopcroft-Karp (bipartite matching)", "O(√V * E)"],
+      ["Kosaraju’s Algorithm (SCC)", "O(V + E)"], ["Topological Sort (DFS)", "O(V + E)"] ] } } ] } ] },
+
+{ id: "dp", t: "Dynamic Programming", gist: "Store subproblem results and reuse them instead of recomputing.", s: [
+  { h: "Definition", b: [
+    { p: "Dynamic Programming (DP) solves complex problems by breaking them down into simpler subproblems. It is an optimization technique that avoids redundant calculations by **storing the results of subproblems** and reusing them when needed." },
+    { p: "DP is used for optimization problems where we need the best solution under given constraints, and where solutions to subproblems overlap." } ] },
+  { h: "Key concepts", b: [
+    { terms: [
+      ["Optimal Substructure", "The optimal solution of the problem can be constructed efficiently from optimal solutions of its subproblems."],
+      ["Overlapping Subproblems", "The problem can be broken down into subproblems that are solved multiple times."] ] } ] },
+  { h: "DP approaches", b: [
+    { pat: { t: "Top-Down (Memoization)", p: "Solve the problem recursively, but store the results of subproblems to avoid repeated work. The first time a subproblem is met it is solved and stored; after that the stored result is used.", facts: [["Time", "O(n)"], ["Space", "O(n)"]], cap: "Fibonacci, memoized", code:
+`int fib(int n, int[] memo) {
+    if (n <= 1) return n;
+    if (memo[n] != -1) return memo[n];
+    memo[n] = fib(n-1, memo) + fib(n-2, memo);
+    return memo[n];
+}
+
+int[] memo = new int[100];
+Arrays.fill(memo, -1);
+System.out.println(fib(10, memo));` } },
+    { pat: { t: "Bottom-Up (Tabulation)", p: "Solve the problem iteratively, starting from the base case and building up to the final solution. The solutions to all subproblems are stored in a table (array).", facts: [["Time", "O(n)"], ["Space", "O(n)"]], cap: "Fibonacci, tabulated", code:
+`int fib(int n) {
+    int[] dp = new int[n+1];
+    dp[0] = 0;
+    dp[1] = 1;
+    for (int i = 2; i <= n; i++) {
+        dp[i] = dp[i-1] + dp[i-2];
+    }
+    return dp[n];
+}` } } ] },
+  { h: "Common DP problems", b: [
+    { pat: { t: "Fibonacci Sequence", p: "Find the nth Fibonacci number.", cap: "Recurrence", code: `F(n) = F(n-1) + F(n-2)` } },
+    { pat: { t: "Knapsack Problem", p: "Given weights and values of items, find the maximum value obtainable by selecting items whose total weight does not exceed the knapsack capacity.", cap: "Recurrence", code: `dp[i][w] = max(dp[i-1][w], dp[i-1][w - weight[i]] + value[i])`, facts: [["Time", "O(n * W)"]] } },
+    { pat: { t: "Longest Common Subsequence (LCS)", p: "Given two sequences, find the length of the longest subsequence common to both.", cap: "Recurrence", code:
+`dp[i][j] =
+  1 + dp[i-1][j-1]              if sequence1[i] == sequence2[j]
+  max(dp[i-1][j], dp[i][j-1])   otherwise`, facts: [["Time", "O(m * n)"]] } },
+    { pat: { t: "Longest Increasing Subsequence (LIS)", p: "Find the longest subsequence of a sequence such that all elements are sorted in increasing order.", cap: "Recurrence", code: `dp[i] = max(dp[i], dp[j] + 1)   if arr[i] > arr[j]`, facts: [["Time", "O(n²)"]] } } ] },
+  { h: "DP patterns to remember", b: [
+    { pat: { t: "0/1 Knapsack Pattern", use: "A set of items where each needs a select-or-reject decision under constraints (e.g., weight, value).", cap: "Recurrence", code: `dp[i][w] = max(dp[i-1][w], dp[i-1][w - weight[i]] + value[i])` } },
+    { pat: { t: "Unbounded Knapsack Pattern", use: "Like 0/1 Knapsack, but each item can be taken any number of times.", cap: "Recurrence", code: `dp[i][w] = max(dp[i-1][w], dp[i][w - weight[i]] + value[i])` } },
+    { pat: { t: "Longest Common Subsequence Pattern", use: "Problems that ask for common subsequences (e.g., LCS, Edit Distance).", cap: "Recurrence", code:
+`dp[i][j] =
+  1 + dp[i-1][j-1]              if str1[i] == str2[j]
+  max(dp[i-1][j], dp[i][j-1])   otherwise` } } ] },
+  { h: "Time complexity", b: [
+    { tb: { hd: ["Problem", "Time"], cx: [1], rows: [["Fibonacci Sequence (DP)", "O(n)"], ["Knapsack Problem", "O(n * W)"], ["Longest Common Subsequence (LCS)", "O(m * n)"], ["Longest Increasing Subsequence (LIS)", "O(n²)"], ["Coin Change Problem", "O(n * amount)"]] } } ] },
+  { h: "When to use DP", b: [
+    { ul: ["When the problem involves **optimal substructure** and **overlapping subproblems**.", "When brute force recursion would result in repetitive calculations.", "DP is ideal for **optimization problems**: maximizing profit, minimizing cost, or counting distinct ways to achieve a result."] } ] },
+  { h: "Space optimization", b: [
+    { p: "If only the current and previous states are needed, you can optimize space from **O(n * W)** to **O(W)** (or similar), which reduces memory usage." },
+    { cap: "1D DP optimization", code: `int[] dp = new int[W + 1];  // 1D DP array for knapsack` } ] } ] },
+
+{ id: "dp-2d", t: "2-D Dynamic Programming", gist: "A 2D table for problems whose state has two changing parameters.", s: [
+  { h: "Definition", b: [
+    { p: "2-D Dynamic Programming uses a **2-dimensional table** (usually a 2D array) to store the results of overlapping subproblems. It is useful for problems that involve two sets of parameters, often representing two dimensions of state." },
+    { p: "It is typically used when the problem involves two varying parameters or indices. Common problems include:" },
+    { ul: ["Longest Common Subsequence (LCS)", "2-D Knapsack Problem", "Matrix Chain Multiplication", "Edit Distance (Levenshtein Distance)", "Word Break Problem"] } ] },
+  { h: "Common 2-D DP problems", b: [
+    { pat: { t: "Longest Common Subsequence (LCS)", p: "Given two sequences, find the length of the longest subsequence common to both.", cap: "Recurrence", code:
+`dp[i][j] =
+  dp[i-1][j-1] + 1              if str1[i-1] == str2[j-1]
+  max(dp[i-1][j], dp[i][j-1])   if str1[i-1] != str2[j-1]`, facts: [["Time", "O(m * n)"]] } },
+    { cap: "LCS in Java", code:
+`public int lcs(String str1, String str2) {
+    int m = str1.length();
+    int n = str2.length();
+    int[][] dp = new int[m + 1][n + 1];
+
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (str1.charAt(i - 1) == str2.charAt(j - 1)) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+                dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+    }
+
+    return dp[m][n];
+}` },
+    { pat: { t: "Matrix Chain Multiplication", p: "Given a sequence of matrices, find the most efficient way to multiply them together: the minimum number of scalar multiplications needed to multiply the chain.", cap: "Recurrence", code:
+`dp[i][j] =
+  min(dp[i][k] + dp[k+1][j] + (dimensions[i-1] * dimensions[k] * dimensions[j]))`, facts: [["Time", "O(n³)"]] } } ] },
+  { h: "General 2-D DP approach", b: [
+    { terms: [
+      ["Table initialization", "For most DP problems, the 2D table is initialized to zero or a base value (e.g., `dp[0][0] = 0`)."],
+      ["Recurrence relation", "Constructed carefully for the problem; it determines how the values in the DP table are updated."],
+      ["Backtracking", "Once the table is filled, trace back from the last cell (`dp[m][n]` for LCS) to recover the path to the optimal solution."] ], nq: true } ] },
+  { h: "Patterns to remember", b: [
+    { pat: { t: "Path Problems (Grid Problems)", use: "Counting the unique paths from the top-left to the bottom-right of a grid.", cap: "Unique paths in a grid", code:
+`public int uniquePaths(int m, int n) {
+    int[][] dp = new int[m][n];
+
+    for (int i = 0; i < m; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i == 0 || j == 0) {
+                dp[i][j] = 1;
+            } else {
+                dp[i][j] = dp[i-1][j] + dp[i][j-1];
+            }
+        }
+    }
+
+    return dp[m-1][n-1];
+}` } } ] },
+  { h: "Time complexity", b: [
+    { tb: { hd: ["Problem", "Time"], cx: [1], rows: [["Longest Common Subsequence (2-D DP)", "O(m * n)"], ["Edit Distance (Levenshtein Distance)", "O(m * n)"], ["Matrix Chain Multiplication", "O(n³)"], ["2-D Knapsack Problem", "O(n * W)"], ["Unique Paths in Grid", "O(m * n)"]] } } ] },
+  { h: "Space optimization", b: [
+    { p: "You can optimize space by using a **1-D DP array** in problems where only the current and previous rows are needed. This reduces space complexity from **O(m * n)** to **O(n)** or **O(m)**, depending on the problem." } ] } ] },
+
+{ id: "bits", t: "Bit Manipulation", gist: "Work directly on the 0s and 1s with bitwise operators, all O(1).", s: [
+  { h: "Definition", b: [
+    { p: "Bit manipulation involves operations that directly manipulate the **bits (0s and 1s)** of binary numbers. Bitwise operations are used for checking bits, setting bits, toggling bits, and shifting bits. It is commonly used for optimization, low-level programming, and competitive programming." } ] },
+  { h: "Common bitwise operators", b: [
+    { tb: { hd: ["Operator", "Description", "Syntax"], mono: [2], term: true, rows: [
+      ["AND (&)", "Returns 1 if both bits are 1.", "a & b"],
+      ["OR (|)", "Returns 1 if at least one bit is 1.", "a | b"],
+      ["XOR (^)", "Returns 1 if bits are different.", "a ^ b"],
+      ["NOT (~)", "Inverts the bits.", "~a"],
+      ["Left Shift (<<)", "Shifts bits to the left by a given number of positions (multiplies by 2^n).", "a << n"],
+      ["Right Shift (>>)", "Shifts bits to the right by a given number of positions (divides by 2^n).", "a >> n"] ] } } ] },
+  { h: "Key operations & concepts", b: [
+    { sub: "Checking if a number is odd or even" },
+    { p: "Use the AND operator (`&`) with 1." },
+    { terms: [["Even", "`n & 1 == 0`"], ["Odd", "`n & 1 == 1`"]], nq: true } ] },
+  { h: "Time complexity", b: [
+    { tb: { hd: ["Operation", "Time"], cx: [1], rows: [["AND (&)", "O(1)"], ["OR (|)", "O(1)"], ["XOR (^)", "O(1)"], ["NOT (~)", "O(1)"], ["Left Shift (<<)", "O(1)"], ["Right Shift (>>)", "O(1)"], ["Counting set bits", "O(number of bits)"], ["Checking power of two", "O(1)"]] } } ] } ] }
+];
+
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
+const plain = s => String(s).replace(/\*\*|`/g, "");
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+                set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.documentElement, stage = $("#stage"), side = $("#side"), q = $("#q");
+T.forEach((t, i) => { t.i = i; t.h = (212 + i * 47) % 360; });
+
+const KW = /^(int|boolean|char|void|class|public|private|static|new|return|if|else|for|while|import|this|null|true|false|otherwise)$/;
+function hl(src) {                                    // tiny Java highlighter
+  const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)')|\b(\d+)\b|\b([A-Za-z_]\w*)\b/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index)); last = re.lastIndex;
+    const t = esc(m[0]);
+    out += m[1] ? `<i class="c">${t}</i>` : m[2] ? `<i class="s">${t}</i>` : m[3] ? `<i class="n">${t}</i>`
+         : KW.test(m[4]) ? `<i class="k">${t}</i>` : /^[A-Z][a-z]/.test(m[4]) ? `<i class="t">${t}</i>` : t;
+  }
+  return out + esc(src.slice(last));
+}
+function cxClass(s) {                                 // colour a complexity by how fast it grows
+  const x = s.toLowerCase().replace(/\s/g, "");
+  if (/^o\(1\)/.test(x)) return "c1";
+  if (/[\^²³!√*×]|flow/.test(x)) return "cbad";
+  if (/^o\(log/.test(x)) return "clog";
+  if (/log/.test(x)) return "cnlog";
+  return "cn";
+}
+const pill = (s, hide = true) => `<span class="cx ${cxClass(s)}${s.length > 22 ? " wrapok" : ""}${hide ? " hid" : ""}">${esc(s)}</span>`;
+
+// ---------- study items (drive the quiz and the flashcards) ----------
+const ITEMS = [], seen = new Set();
+function add(it) { const k = [it.ti, it.kind, it.cue, it.right].join("|"); if (!seen.has(k)) { seen.add(k); ITEMS.push(it); } }
+const ROWS = [];                                      // every complexity row, for the Big-O table
+T.forEach(t => t.s.forEach((sec, si) => sec.b.forEach(b => {
+  if (b.tb && b.tb.cx) {
+    const tb = b.tb, c = tb.ask ?? tb.cx[tb.cx.length - 1], hd = tb.hd[c];
+    const label = /space/i.test(hd) ? "Space complexity" : "Time complexity", suf = /worst/i.test(hd) ? " (worst case)" : "";
+    tb.rows.forEach(r => {
+      if (!tb.nq) add({ ti: t.i, kind: "cx", cue: plain(r[0]) + suf, right: r[c], front: plain(r[0]) + suf, back: r[c], k: label });
+      ROWS.push({ ti: t.i, si, op: plain(r[0]), vals: tb.cx.map(j => [tb.cx.length > 1 ? tb.hd[j] : "", r[j]]), main: r[c] });
+    });
+  }
+  if (b.tb && b.tb.term) b.tb.rows.forEach(r => add({ ti: t.i, kind: "term", cue: plain(r[1]), right: plain(r[0]), front: plain(r[0]), back: plain(r[1]), k: "Which one is this?" }));
+  if (b.terms && !b.nq) b.terms.forEach(([term, def]) => add({ ti: t.i, kind: "term", cue: plain(def), right: plain(term), front: plain(term), back: plain(def), k: "Which term is this?" }));
+  if (b.pat && b.pat.use && !b.pat.nq) add({ ti: t.i, kind: "pat", cue: b.pat.qc || plain(b.pat.use), right: b.pat.t, front: b.pat.t, back: plain(b.pat.use), k: "What would you use?" });
+})));
+const count = ti => ITEMS.filter(it => it.ti === ti).length;
+
+// ---------- progress ----------
+let done = new Set(store.get("dsa-revision-done", []));
+function showProgress() {
+  const n = T.filter(t => done.has(t.id)).length, m = $("#m-rev");
+  m.querySelector("b").textContent = `${n}/${T.length}`; m.querySelector("i").style.setProperty("--w", n / T.length * 100 + "%");
+  $("#best").textContent = "🔥 best " + store.get("dsa-revision-best", 0);
+  $$("[data-topic]").forEach(e => e.classList.toggle("done", done.has(e.dataset.topic)));
+  $$(".hero .mark").forEach(b => { const on = done.has(b.dataset.id); b.classList.toggle("is", on); b.textContent = on ? "✓ Revised" : "Mark as revised"; });
+}
+function toggleDone(id, at) {
+  done.has(id) ? done.delete(id) : done.add(id);
+  store.set("dsa-revision-done", [...done]); showProgress();
+  if (done.has(id) && at) { const r = at.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, done.size === T.length ? 60 : 18); }
+}
+function burst(x, y, n = 16) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const b = el("i", "bit"); b.style.cssText = `left:${x}px;top:${y}px;background:hsl(${Math.random() * 360} 80% 58%)`;
+    document.body.append(b);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 110;
+    b.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 },
+               { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d + 60}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }],
+              { duration: 700 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => b.remove();
+  }
+}
+
+// ---------- rendering ----------
+function codeFig(src, cap) {
+  const f = el("figure", "code"), c = el("figcaption", "", esc(cap || "Java")), b = el("button", "", "Copy");
+  b.onclick = () => { const ok = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200); };
+    navigator.clipboard ? navigator.clipboard.writeText(src).then(ok, () => b.textContent = "Select & copy") : (b.textContent = "Select & copy"); };
+  c.append(b); f.append(c, el("pre", "hid", hl(src)));
+  return f;
+}
+function table(tb) {
+  const cx = tb.cx || [], mono = tb.mono || [], wide = tb.hd.some((_, j) => j && !cx.includes(j));
+  const w = el("div", "tbl"), t = el("table", wide ? "stack" : "");
+  t.innerHTML = `<thead><tr>${tb.hd.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` + tb.rows.map(r => "<tr>" + r.map((v, j) =>
+    cx.includes(j) ? `<td class="cxc"${cx.length > 1 && wide ? ` data-l="${esc(tb.hd[j])}"` : ""}>${pill(v)}</td>`
+    : mono.includes(j) ? `<td class="wide"><code class="${tb.term ? "hid" : ""}">${esc(v)}</code></td>`
+    : `<td${j ? ` class="wide"` : ""}>${j && tb.term ? `<span class="hid">${md(v)}</span>` : md(v)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  w.append(t); return w;
+}
+function block(b) {
+  if (b.p) return el("p", "", md(b.p));
+  if (b.note) return el("p", "note", md(b.note));
+  if (b.sub) return el("h4", "", md(b.sub));
+  if (b.ul) return el("ul", "", b.ul.map(x => `<li>${md(x)}</li>`).join(""));
+  if (b.ol) return el("ol", "", b.ol.map(x => `<li>${md(x)}</li>`).join(""));
+  if (b.facts) return el("div", "facts", b.facts.map(([k, v]) => `<span>${esc(k)} ${pill(v)}</span>`).join(""));
+  if (b.code) return codeFig(b.code, b.cap);
+  if (b.tb) return table(b.tb);
+  if (b.terms) return el("dl", "terms", b.terms.map(([k, v]) => `<dt>${md(k)}</dt><dd><span class="hid">${md(v)}</span></dd>`).join(""));
+  if (b.pat) {
+    const p = b.pat, a = el("article", "pat");
+    a.append(el("h4", "", esc(p.t) + (p.for ? `<small>${esc(p.for)}</small>` : "")));
+    if (p.p) a.append(el("p", "", md(p.p)));
+    if (p.use) a.append(el("p", "use", `<b>Use case</b><span class="hid">${md(p.use)}</span>`));
+    if (p.ol) a.append(el("ol", "", p.ol.map(x => `<li>${md(x)}</li>`).join("")));
+    if (p.code) a.append(codeFig(p.code, p.cap));
+    if (p.facts) a.append(block({ facts: p.facts }));
+    return a;
+  }
+  return el("div");
+}
+const CREDIT = `<p class="credit">Designed by Priyanshu Chouhan</p>`;
+
+function renderSide(cur) {
+  side.innerHTML = `<a href="#" class="plain${cur === "home" ? " on" : ""}"><span class="no">▦</span>All topics</a>
+    <a href="#bigo" class="plain${cur === "bigo" ? " on" : ""}"><span class="no">O</span>Big-O table</a><hr>` +
+    T.map(t => `<a href="#${t.id}" class="hue${cur === t.id ? " on" : ""}" style="--h:${t.h}" data-topic="${t.id}">
+      <span class="no">${String(t.i + 1).padStart(2, "0")}</span>${esc(t.t)}<span class="tk">✓</span></a>`).join("");
+  const on = $("a.on", side); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+}
+function renderHome() {
+  const w = el("div", "wrap"); w.style.maxWidth = "1100px";
+  w.append(el("p", "tip", "Pick a topic to revise it. Tick the circle once it sticks. <b>Hide answers</b> blurs every complexity, definition and code block so you can test yourself first."));
+  const g = el("div", "grid");
+  T.forEach(t => {
+    const a = el("a", "tile hue"); a.href = "#" + t.id; a.dataset.topic = t.id; a.style.cssText = `--h:${t.h};--i:${t.i}`;
+    a.innerHTML = `<span class="no">${String(t.i + 1).padStart(2, "0")}</span><span class="t">${esc(t.t)}</span>
+      <span class="gist">${esc(t.gist)}</span><span class="meta">${t.s.length} sections · ${count(t.i)} cards</span>`;
+    const tk = el("button", "tick", "✓"); tk.title = "Mark as revised"; tk.setAttribute("aria-label", `Mark ${t.t} as revised`);
+    tk.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleDone(t.id, tk); };
+    a.append(tk); g.append(a);
+  });
+  w.append(g); w.insertAdjacentHTML("beforeend", CREDIT);
+  stage.replaceChildren(w); stage.className = ""; stage.scrollTop = 0;
+}
+let spy = null;
+function renderTopic(t, jump) {
+  const w = el("div", "wrap");
+  w.append(Object.assign(el("a", "back", "← All topics"), { href: "#" }));
+  const hero = el("section", "hero");
+  hero.innerHTML = `<div class="txt"><div class="no">Topic ${String(t.i + 1).padStart(2, "0")} of ${T.length}</div><h2>${esc(t.t)}</h2><p>${esc(t.gist)}</p></div>
+    <div class="acts"><button class="btn mark" data-id="${t.id}"></button>${count(t.i) ? `<button class="btn" data-go="quiz">▶ Quiz</button><button class="btn" data-go="cards">Flashcards</button>` : ""}</div>`;
+  hero.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    b.dataset.go === "quiz" ? openGame() : b.dataset.go === "cards" ? openCards() : toggleDone(t.id, b); };
+  w.append(hero);
+  const chips = el("div", "chips"); w.append(chips);
+  t.s.forEach((sec, si) => {
+    const s = el("section", "sec"); s.id = "s-" + si;
+    s.append(el("h3", "", `<span>${si + 1}</span>${esc(sec.h)}`));
+    sec.b.forEach(b => s.append(block(b)));
+    w.append(s);
+    const c = el("button", "", esc(sec.h)); c.onclick = () => s.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    chips.append(c);
+  });
+  const prev = T[t.i - 1], next = T[t.i + 1], nav = el("div", "nav2");
+  nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${esc(prev.t)}</a>` : "<span style='flex:1'></span>") +
+                  (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${esc(next.t)}</a>` : `<a class="next" href="#"><small>Done →</small>All topics</a>`);
+  w.append(nav); w.insertAdjacentHTML("beforeend", CREDIT);
+  stage.replaceChildren(w); stage.className = "hue"; stage.style.setProperty("--h", t.h); stage.scrollTop = 0;
+  spy = () => { const top = stage.getBoundingClientRect().top + 70; let on = 0;
+    $$(".sec", w).forEach((s, i) => { if (s.getBoundingClientRect().top <= top) on = i; });
+    if (chips.children[on].classList.contains("on")) return;
+    [...chips.children].forEach((c, i) => c.classList.toggle("on", i === on));
+    chips.scrollLeft = chips.children[on].offsetLeft - 40; };
+  spy();
+  if (jump != null) { const s = $("#s-" + jump, w); if (s) { s.scrollIntoView({ block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1400); } }
+}
+stage.addEventListener("scroll", () => spy && spy(), { passive: true });
+
+const CLASSES = [["all", "All"], ["c1", "O(1)"], ["clog", "O(log n)"], ["cn", "O(n)"], ["cnlog", "O(n log n)"], ["cbad", "Slower"]];
+let boFilter = "all";
+function renderBigO() {
+  const w = el("div", "wrap");
+  w.append(el("h2", "view", "Big-O table"), el("p", "tip", "Every operation in the guide with its complexity. Filter by growth rate, or turn on <b>Hide answers</b> and recall each one before tapping it."));
+  const f = el("div", "filter");
+  CLASSES.forEach(([k, name]) => { const b = el("button", k === boFilter ? "on" : "", name); b.onclick = () => { boFilter = k; renderBigO(); }; f.append(b); });
+  w.append(f);
+  T.forEach(t => {
+    const seenOp = new Set(), rows = ROWS.filter(r => r.ti === t.i && (boFilter === "all" || cxClass(r.main) === boFilter))
+      .filter(r => { const k = r.op + "|" + r.vals.map(v => v[1]).join(); return seenOp.has(k) ? false : seenOp.add(k); });
+    if (!rows.length) return;
+    const s = el("section", "sec hue"); s.style.setProperty("--h", t.h);
+    s.innerHTML = `<h3><span>${t.i + 1}</span><a href="#${t.id}">${esc(t.t)}</a></h3><div class="tbl"><table class="bo"><tbody>` +
+      rows.map(r => `<tr><td>${esc(r.op)}</td><td>${r.vals.map(([l, v]) => (l ? `<small>${esc(l)}</small>` : "") + pill(v)).join("")}</td></tr>`).join("") + "</tbody></table></div>";
+    w.append(s);
+  });
+  if (!$(".sec", w)) w.append(el("p", "tip", "Nothing in the guide grows at that rate."));
+  const keep = stage.dataset.view === "bigo" ? stage.scrollTop : 0;
+  stage.replaceChildren(w); stage.className = ""; stage.scrollTop = keep;
+}
+
+// ---------- search ----------
+const INDEX = [];
+T.forEach(t => t.s.forEach((sec, si) => {
+  const put = s => INDEX.push({ ti: t.i, si, text: plain(s) });
+  put(sec.h);
+  sec.b.forEach(b => {
+    if (b.p) put(b.p); if (b.note) put(b.note); if (b.sub) put(b.sub);
+    (b.ul || b.ol || []).forEach(put);
+    if (b.terms) b.terms.forEach(([k, v]) => put(k + ": " + v));
+    if (b.tb) b.tb.rows.forEach(r => put(r.join("  ·  ")));
+    if (b.facts) put(b.facts.map(f => f.join(" ")).join("  ·  "));
+    if (b.pat) { put(b.pat.t + (b.pat.for ? " (" + b.pat.for + ")" : "") + (b.pat.p ? ": " + b.pat.p : "")); if (b.pat.use) put("Use case: " + b.pat.use); (b.pat.ol || []).forEach(put); }
+  });
+}));
+function renderSearch(term) {
+  const w = el("div", "wrap"), low = term.toLowerCase();
+  const hits = INDEX.filter(x => x.text.toLowerCase().includes(low));
+  w.append(el("h2", "view", `${hits.length} match${hits.length === 1 ? "" : "es"}`),
+           el("p", "tip", hits.length ? "Tap a result to jump to that section." : "Nothing matches that search. Try a shorter word."));
+  hits.slice(0, 80).forEach(x => {
+    const t = T[x.ti], i = x.text.toLowerCase().indexOf(low), from = Math.max(0, i - 60);
+    const snip = (from ? "…" : "") + esc(x.text.slice(from, i)) + "<mark>" + esc(x.text.slice(i, i + term.length)) + "</mark>" + esc(x.text.slice(i + term.length, i + term.length + 120));
+    const b = el("button", "hit hue", `<small>${esc(t.t)} · ${esc(t.s[x.si].h)}</small>${snip}`); b.style.setProperty("--h", t.h);
+    b.onclick = () => { q.value = ""; pending = x.si; location.hash === "#" + t.id ? route() : (location.hash = t.id); };
+    w.append(b);
+  });
+  if (hits.length > 80) w.append(el("p", "tip", `Showing the first 80 of ${hits.length}.`));
+  stage.replaceChildren(w); stage.className = ""; stage.scrollTop = 0;
+}
+
+// ---------- routing ----------
+let pending = null, current = null;
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1)), t = T.find(x => x.id === id), term = q.value.trim();
+  spy = null;
+  const view = term ? "search" : t ? t.id : id === "bigo" ? "bigo" : "home";
+  if (view === "search") renderSearch(term); else if (t) renderTopic(t, pending); else if (view === "bigo") renderBigO(); else renderHome();
+  stage.dataset.view = view; pending = null; current = t || null;
+  renderSide(term ? "" : view); showProgress();
+  $("#t-home").classList.toggle("on", view !== "bigo"); $("#t-bigo").classList.toggle("on", view === "bigo");
+  $("#bigo").classList.toggle("on", view === "bigo");
+  if (t) store.set("dsa-revision-last", t.id);
+}
+addEventListener("hashchange", route);
+q.addEventListener("input", route);
+$("#brand").onclick = () => { q.value = ""; location.hash ? (location.hash = "") : route(); };
+$("#bigo").onclick = () => { q.value = ""; location.hash === "#bigo" ? (location.hash = "") : (location.hash = "bigo"); };
+
+// ---------- hide answers ----------
+function setRecall(on) {
+  document.body.classList.toggle("recall", on);
+  $$(".hid.shown").forEach(e => e.classList.remove("shown"));
+  $("#recall").classList.toggle("on", on); $("#recall").textContent = on ? "Show answers" : "Hide answers";
+  const t = $("#t-hide"); t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); t.querySelector("span").textContent = on ? "Show" : "Hide";
+}
+$("#recall").onclick = () => setRecall(!document.body.classList.contains("recall"));
+stage.addEventListener("click", e => { if (!document.body.classList.contains("recall")) return;
+  const h = e.target.closest(".hid:not(.shown)"); if (h) h.classList.add("shown"); });
+
+// ---------- theme ----------
+root.dataset.theme = store.get("dsa-revision-theme", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("#theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; store.set("dsa-revision-theme", root.dataset.theme); };
+
+// ---------- quiz ----------
+const game = $("#game"), gBody = $("#g-body"), gTopic = $("#g-topic"), cards = $("#cards"), cBody = $("#c-body"), cTopic = $("#c-topic");
+const topicOpts = `<option value="-1">All topics</option>` + T.filter(t => count(t.i)).map(t => `<option value="${t.i}">${String(t.i + 1).padStart(2, "0")} · ${esc(t.t)}</option>`).join("");
+gTopic.innerHTML = cTopic.innerHTML = topicOpts;
+const poolFor = sel => ITEMS.filter(it => sel < 0 || it.ti === sel);
+const ROUND = 10;
+let G = null;
+function startGame() {
+  const pool = shuffle(poolFor(+gTopic.value));
+  G = { list: pool.slice(0, Math.min(ROUND, pool.length)), i: 0, score: 0, streak: 0, locked: false };
+  ask();
+}
+function options(it) {
+  const same = k => k.toLowerCase() === it.right.toLowerCase();
+  const uniq = list => [...new Set(list.map(x => x.right))].filter(k => !same(k));
+  let near = it.kind === "cx" ? [] : uniq(ITEMS.filter(x => x.kind === it.kind && x.ti === it.ti));
+  const far = uniq(ITEMS.filter(x => x.kind === it.kind)).filter(k => !near.includes(k));
+  const wrong = [...shuffle(near), ...shuffle(far)].slice(0, 3);
+  return shuffle([it.right, ...wrong]);
+}
+function ask() {
+  const it = G.list[G.i]; G.locked = false;
+  $("#g-score").textContent = `${G.score}/${G.list.length}`; $("#g-streak").textContent = "🔥 " + G.streak;
+  $("#g-bar").style.setProperty("--w", G.i / G.list.length * 100 + "%");
+  gBody.innerHTML = `<p class="g-kicker">${esc(it.k)} · ${esc(T[it.ti].t)}</p><p class="g-cue${it.cue.length > 70 ? " long" : ""}">${esc(it.cue)}</p><div class="g-opts"></div><div class="g-foot"><p></p></div>`;
+  options(it).forEach((o, i) => { const b = el("button", "", `<kbd>${i + 1}</kbd><span>${esc(o)}</span>`); b.style.setProperty("--i", i);
+    b.onclick = () => answer(b, o, it); $(".g-opts", gBody).append(b); });
+}
+function answer(btn, o, it) {
+  if (G.locked) return; G.locked = true;
+  const ok = o === it.right; $$(".g-opts button", gBody).forEach(b => { b.disabled = true; if (b.querySelector("span").textContent === it.right) b.classList.add("right"); });
+  if (ok) { G.score++; G.streak++; const r = btn.getBoundingClientRect(); burst(r.left + 40, r.top + r.height / 2, 10);
+            if (G.streak > store.get("dsa-revision-best", 0)) { store.set("dsa-revision-best", G.streak); showProgress(); } }
+  else { btn.classList.add("wrong"); G.streak = 0; }
+  $("#g-score").textContent = `${G.score}/${G.list.length}`; $("#g-streak").textContent = "🔥 " + G.streak;
+  const foot = $(".g-foot", gBody); foot.querySelector("p").innerHTML = ok ? "<b>Correct.</b>" : `The answer is <b>${esc(it.right)}</b>.`;
+  const next = el("button", "btn primary", G.i + 1 < G.list.length ? "Next →" : "See result"); next.onclick = step; foot.append(next); next.focus();
+}
+function step() { ++G.i < G.list.length ? ask() : finish(); }
+function finish() {
+  $("#g-bar").style.setProperty("--w", "100%");
+  const pct = G.score / G.list.length, msg = pct === 1 ? "Perfect round." : pct >= .8 ? "Strong recall." : pct >= .5 ? "Getting there. Revise and retry." : "Read the topic once more, then retry.";
+  gBody.innerHTML = `<div class="g-end"><p class="g-kicker">Round complete</p><div class="big">${G.score}/${G.list.length}</div><p>${msg}</p><button class="btn primary">Play again</button></div>`;
+  $("button", gBody).onclick = startGame;
+  if (pct >= .8) { const r = game.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 120, 40); }
+}
+function openGame() { gTopic.value = current && count(current.i) ? current.i : -1; startGame(); game.showModal(); }
+gTopic.onchange = startGame;
+$("#play").onclick = openGame; $("#g-close").onclick = () => game.close();
+
+// ---------- flashcards ----------
+let C = null;
+function startCards() {
+  const list = shuffle(poolFor(+cTopic.value));
+  C = { queue: list, total: list.length, known: 0, busy: false }; showCard();
+}
+function showCard() {
+  $("#c-count").textContent = `${C.known}/${C.total}`; $("#c-bar").style.setProperty("--w", C.total ? C.known / C.total * 100 + "%" : "0%");
+  const it = C.queue[0];
+  if (!it) { cBody.innerHTML = `<div class="g-end"><p class="g-kicker">Deck complete</p><div class="big">${C.known}/${C.total}</div><p>Every card sorted into “got it”.</p><button class="btn primary">Go again</button></div>`;
+             $("button", cBody).onclick = startCards; const r = cards.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 120, 30); return; }
+  const kick = it.kind === "cx" ? it.k : it.kind === "pat" ? "When do you use it?" : "Define";
+  cBody.innerHTML = `<button class="fc" aria-label="Flip card"><div class="fc-in">
+      <div class="fc-face"><small>${esc(kick)} · ${esc(T[it.ti].t)}</small><b class="${it.front.length > 70 ? "long" : ""}">${esc(it.front)}</b><small>tap to flip</small></div>
+      <div class="fc-face rear"><small>Answer</small><b class="${it.back.length > 60 ? "long" : ""}">${esc(it.back)}</b><small>${esc(it.front)}</small></div></div></button>
+    <div class="fc-acts"><button class="btn again">← Again</button><button class="btn got">Got it →</button></div>
+    <p class="fc-tip">Tap the card to flip. Swipe right if you knew it, left to see it again.</p>`;
+  const fc = $(".fc", cBody); let sx = null, dx = 0;
+  $(".again", cBody).onclick = () => rate(false); $(".got", cBody).onclick = () => rate(true);
+  fc.onpointerdown = e => { sx = e.clientX; dx = 0; fc.setPointerCapture && fc.setPointerCapture(e.pointerId); };
+  fc.onpointermove = e => { if (sx == null) return; dx = e.clientX - sx; fc.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; fc.style.opacity = 1 - Math.min(Math.abs(dx) / 320, .6); };
+  fc.onpointerup = fc.onpointercancel = () => { if (sx == null) return; const d = dx; sx = null; fc.style.transform = ""; fc.style.opacity = "";
+    Math.abs(d) > 70 ? rate(d > 0) : Math.abs(d) <= 8 && flip(); };
+}
+function flip() { const fc = $(".fc", cBody); if (!fc) return; fc.classList.toggle("flip"); fc.classList.remove("turn"); void fc.offsetWidth; fc.classList.add("turn"); }
+function rate(knew) {
+  if (C.busy || !C.queue.length) return; C.busy = true;
+  const it = C.queue.shift(); knew ? C.known++ : C.queue.push(it);
+  const fc = $(".fc", cBody); fc.style.transition = "transform .22s, opacity .22s"; fc.style.transform = `translateX(${knew ? 260 : -260}px) rotate(${knew ? 12 : -12}deg)`; fc.style.opacity = 0;
+  setTimeout(() => { C.busy = false; showCard(); }, calm ? 0 : 230);
+}
+function openCards() { cTopic.value = current && count(current.i) ? current.i : -1; startCards(); cards.showModal(); }
+cTopic.onchange = startCards;
+$("#flash").onclick = openCards; $("#c-close").onclick = () => cards.close();
+
+// ---------- bottom tabs (phones) ----------
+$("#t-home").onclick = () => $("#brand").click();
+$("#t-bigo").onclick = () => { q.value = ""; location.hash === "#bigo" ? route() : (location.hash = "bigo"); };
+$("#t-cards").onclick = openCards; $("#t-quiz").onclick = openGame; $("#t-hide").onclick = () => $("#recall").click();
+
+// ---------- keys ----------
+addEventListener("keydown", e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if (game.open) { if (!typing && /^[1-4]$/.test(e.key)) { const b = $$(".g-opts button", gBody)[e.key - 1]; if (b && !b.disabled) b.click(); } return; }
+  if (cards.open) { if (typing) return;
+    if (e.key === "ArrowRight") rate(true); else if (e.key === "ArrowLeft") rate(false); else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } return; }
+  if (e.key === "/" && !typing) { e.preventDefault(); q.focus(); }
+  else if (e.key === "Escape" && e.target === q) { q.value = ""; route(); q.blur(); }
+  else if (!typing && current && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const n = T[current.i + (e.key === "ArrowRight" ? 1 : -1)]; if (n) location.hash = n.id; }
+});
+route();
+</script>
+</body>
+</html>
