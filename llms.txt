@@ -1,6 +1,6 @@
 # DSA Quick Revision
 
-> Interactive DSA quick revision guide: 20 topics from arrays to dynamic programming with Java code, Big-O tables, flashcards, quizzes and LeetCode practice.
+> Interactive DSA quick revision guide: 25 topics from arrays to dynamic programming with Java code, Big-O tables, flashcards, quizzes and LeetCode practice.
 
 - URL: https://priynshuchouhn.github.io/dsa-quick-revision/
 - Author: Priyanshu Chouhan
@@ -17,6 +17,7 @@
 - [Queue](https://priynshuchouhn.github.io/dsa-quick-revision/#queue): FIFO: insert at the rear, remove from the front.
 - [Linked List](https://priynshuchouhn.github.io/dsa-quick-revision/#linked-list): Nodes in non-contiguous memory joined by pointers: cheap inserts, slow access.
 - [Binary Search](https://priynshuchouhn.github.io/dsa-quick-revision/#binary-search): Halve a sorted search space each step: O(log n).
+- [Sorting](https://priynshuchouhn.github.io/dsa-quick-revision/#sorting): Know merge and quick sort by heart, and when to skip comparing at all.
 - [Tree](https://priynshuchouhn.github.io/dsa-quick-revision/#tree): Hierarchical nodes and edges growing down from a root.
 - [Trie](https://priynshuchouhn.github.io/dsa-quick-revision/#trie): Prefix tree: one character per node, every operation O(m).
 - [Heap / Priority Queue](https://priynshuchouhn.github.io/dsa-quick-revision/#heap): Tree with the max or min always on top; insert and extract in O(log n).
@@ -25,11 +26,15 @@
 - [Recursion](https://priynshuchouhn.github.io/dsa-quick-revision/#recursion): A function that calls itself on a smaller input until a base case.
 - [Backtracking](https://priynshuchouhn.github.io/dsa-quick-revision/#backtracking): Build a solution step by step; undo a choice the moment it cannot work.
 - [Graphs](https://priynshuchouhn.github.io/dsa-quick-revision/#graphs): Vertices joined by edges: traverse with DFS/BFS, then shortest paths and MSTs.
+- [Segment & Fenwick Trees](https://priynshuchouhn.github.io/dsa-quick-revision/#range-structures): Range questions on numbers that keep changing, in O(log n) each.
 - [Dynamic Programming](https://priynshuchouhn.github.io/dsa-quick-revision/#dp): Store subproblem results and reuse them instead of recomputing.
 - [2-D Dynamic Programming](https://priynshuchouhn.github.io/dsa-quick-revision/#dp-2d): A 2D table for problems whose state has two changing parameters.
+- [Advanced DP](https://priynshuchouhn.github.io/dsa-quick-revision/#dp-advanced): When the state is a set, a digit or a tree node.
 - [Bit Manipulation](https://priynshuchouhn.github.io/dsa-quick-revision/#bits): Work directly on the 0s and 1s with bitwise operators, all O(1).
+- [Matrix & Math](https://priynshuchouhn.github.io/dsa-quick-revision/#matrix-math): Rotate, spiral, fast powers and primes: short code, easy to get wrong.
+- [Design a Data Structure](https://priynshuchouhn.github.io/dsa-quick-revision/#design-ds): Combine two simple structures so that every operation is O(1).
 
 ## Related pages
 
-- [DSA Pattern Sheet](https://priynshuchouhn.github.io/dsa-sheet/): Free DSA pattern sheet: 620 LeetCode questions grouped under 127 patterns and 16 data structures, with LeetCode sync, spaced revision and streaks.
+- [DSA Pattern Sheet](https://priynshuchouhn.github.io/dsa-sheet/): Free DSA pattern sheet: 667 LeetCode questions grouped under 136 patterns and 18 data structures, with LeetCode sync, spaced revision and streaks.
 - [DSA Pattern Recognition – Mind Map](https://priynshuchouhn.github.io/dsa-pattern-mindmap/): DSA pattern recognition mind map: read the cue in a question and pick the right pattern. 16 topics with flashcards, a quiz and LeetCode practice questions.
